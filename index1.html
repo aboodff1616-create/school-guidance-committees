@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الشرف والتميز الطلابي - مجمع عدي بن حاتم الطائي بعذفاء</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QRCode & html2canvas للتصدير والشهادات -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        /* تأثيرات الظرف ثلاثي الأبعاد */
+        .envelope-section {
+            perspective: 1400px;
+            padding-top: 220px;
+            padding-bottom: 24px;
+            transition: padding-top 0.6s ease;
+        }
+        .envelope-box {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 270px;
+            background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%);
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 25px 40px -10px rgba(4, 47, 46, 0.35);
+            cursor: pointer;
+            transition: transform 0.4s ease;
+            margin: 0 auto;
+        }
+        .envelope-box:hover {
+            transform: translateY(-4px);
+        }
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 145px;
+            background: linear-gradient(180deg, #115e59 0%, #0f766e 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 30;
+        }
+        .envelope-box.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 10;
+        }
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+            border-radius: 0 0 20px 20px;
+            z-index: 20;
+            clip-path: polygon(0 38%, 50% 64%, 100% 38%, 100% 100%, 0 100%);
+            box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.15);
+        }
+        .envelope-seal {
+            position: absolute;
+            top: 122px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 52px;
+            height: 52px;
+            background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706);
+            border: 3px solid #fef3c7;
+            border-radius: 50%;
+            z-index: 35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 6px 15px rgba(217, 119, 6, 0.45);
+            transition: opacity 0.3s ease, transform 0.4s ease;
+        }
+        .envelope-box.open .envelope-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+        .letter-content {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 230px;
+            background: linear-gradient(to bottom, #ffffff 0%, #fcfdfd 100%);
+            border: 1px solid #e2e8f0;
+            border-top: 5px solid #0d9488;
+            border-radius: 14px;
+            padding: 20px 22px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            z-index: 15;
+            transition: all 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+        .envelope-box.open .letter-content {
+            bottom: 115px;
+            width: 96%;
+            height: auto;
+            min-height: 340px;
+            transform: translateX(-50%) translateY(-20px);
+            z-index: 40;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+            border: 1px solid #cbd5e1;
+            border-top: 6px solid #059669;
+        }
+        /* تخصيص الكانفاس للقصاصات */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-badge {
+            animation: floatAnim 3s ease-in-out infinite;
+        }
+        @keyframes starPop {
+            0% { transform: translateY(0) scale(0.6); opacity: 1; }
+            100% { transform: translateY(-45px) scale(1.3); opacity: 0; }
+        }
+        .star-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: starPop 0.85s ease-out forwards;
+        }
+        /* إطار شهادة الشكر */
+        .cert-frame {
+            background: radial-gradient(circle at center, #ffffff 65%, #f0fdf4 100%);
+            border: 10px double #047857;
+            box-shadow: inset 0 0 0 3px #d97706;
+            letter-spacing: 0 !important;
+        }
+        .cert-frame * {
+            letter-spacing: normal !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- طبقة القصاصات الاحتفالية -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- رأس الصفحة: ترويسة وزارة التعليم والشعار السعودي -->
+    <header class="bg-white shadow-md border-b-4 border-emerald-600 py-6 px-4 md:px-12">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            
+            <!-- الشعار التوضيحي المبتكر (SVG) لوزارة التعليم -->
+            <div class="flex items-center gap-4">
+                <div class="w-20 h-20 bg-emerald-50 rounded-2xl p-2 border-2 border-emerald-600 flex items-center justify-center shadow-inner">
+                    <svg viewBox="0 0 100 100" class="w-full h-full fill-emerald-700">
+                        <path d="M50 15 L85 30 L50 45 L15 30 Z" fill="#047857"/>
+                        <path d="M25 42 L25 70 C25 78 40 82 50 82 C60 82 75 78 75 70 L75 42 L50 55 Z" fill="#065f46"/>
+                        <rect x="47" y="35" width="6" height="25" fill="#d97706"/>
+                        <circle cx="50" cy="32" r="10" fill="#10b981"/>
+                        <circle cx="43" cy="36" r="7" fill="#059669"/>
+                        <circle cx="57" cy="36" r="7" fill="#059669"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xs md:text-sm font-bold text-emerald-800 tracking-wider">المملكة العربية السعودية</h2>
+                    <h1 class="text-sm md:text-base font-extrabold text-slate-700">وزارة التعليم</h1>
+                    <p class="text-xs md:text-sm font-black text-emerald-700 mt-0.5">مجمع عدي بن حاتم الطائي بعذفاء</p>
+                    <p class="text-[11px] text-slate-500 font-semibold">إدارة لوحة الشرف والتميز المدرسي</p>
+                </div>
+            </div>
+
+            <!-- عناوين احتفالية رئيسية -->
+            <div class="text-center md:text-right flex-1 px-4">
+                <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+                    ✨ نجوم الأخلاق والانضباط والتفوق الدراسي
+                </div>
+                <h2 class="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
+                    لوحة الشرف والتميز الطلابي
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                    تكريماً لأبنائنا الطلاب نظير أخلاقهم العالية، وانضباطهم المثالي في الحضور، ومستواهم الدراسي الرفيع
+                </p>
+            </div>
+
+            <!-- زر الباركود والشعار الجانبي -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="openQrModal()" class="bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3.5 py-2.5 rounded-2xl shadow-sm transition-all flex items-center gap-2 text-xs font-extrabold" title="عرض رمز QR للوحة">
+                    <i class="fa-solid fa-qrcode text-emerald-600 text-lg"></i>
+                    <span>باركود اللوحة</span>
+                </button>
+                <div class="hidden lg:flex items-center gap-3 bg-amber-50 border border-amber-200 px-5 py-2.5 rounded-2xl shadow-sm">
+                    <i class="fa-solid fa-award text-amber-500 text-2xl"></i>
+                    <div>
+                        <div class="text-[11px] text-amber-700 font-bold">نخبة المتميزين</div>
+                        <div id="students-count-badge" class="text-xs font-black text-amber-900">3 طلاب متألقين</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-7xl mx-auto px-4 md:px-12 py-12 flex-1 w-full">
+        
+        <!-- قسم بطاقات الطلاب -->
+        <div class="mb-14">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl font-black text-slate-800 inline-flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-emerald-600"></i> فرسان لوحة الشرف
+                </h3>
+                <div class="w-24 h-1.5 bg-emerald-500 mx-auto rounded-full mt-2"></div>
+            </div>
+
+            <!-- حاوية بطاقات الطلاب الديناميكية -->
+            <div id="students-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </div>
+
+        <!-- قسم الظرف البريدي التفاعلي (3D Envelope) -->
+        <div id="envelope-section-container" class="bg-white/80 backdrop-blur-md rounded-3xl p-6 md:p-10 shadow-xl border border-slate-200/80 text-center max-w-3xl mx-auto">
+            <div class="mb-4">
+                <span class="inline-flex items-center gap-1.5 bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold px-3.5 py-1 rounded-full mb-2">
+                    <i class="fa-solid fa-feather-pointed"></i> كلمة التوجيه الطلابي
+                </span>
+                <h3 class="text-xl md:text-2xl font-black text-slate-800">رسائل التهنئة والتقدير الخاصة</h3>
+                <p class="text-xs text-slate-500 mt-1">اختر اسم الطالب ثم انقر على الظرف لقراءة رسالة الموجه الطلابي كاملة</p>
+            </div>
+
+            <!-- أزرار التبديل السريع بين رسائل الطلاب -->
+            <div id="student-tabs-container" class="flex flex-wrap justify-center gap-2 mb-4"></div>
+
+            <div class="envelope-section">
+                <div id="envelope" class="envelope-box" onclick="toggleEnvelope()">
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-seal" title="انقر لفتح الظرف">
+                        <i class="fa-solid fa-award text-xl"></i>
+                    </div>
+                    <div class="envelope-pocket"></div>
+                    
+                    <!-- محتوى رسالة الشكر والتقدير الاحترافية الكاملة -->
+                    <div class="letter-content text-right flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                    <span class="text-xs font-extrabold text-emerald-800">بسم الله الرحمن الرحيم</span>
+                                </div>
+                                <span class="text-[11px] font-bold text-slate-400">خطاب شكر وتقدير</span>
+                            </div>
+
+                            <p id="letter-greeting" class="text-sm md:text-base font-black text-slate-800 mb-2.5">
+                                ابني المتفوق: <span class="text-emerald-700">عمر هليل الشمري</span>.. حفظه الله
+                            </p>
+
+                            <div id="letter-body" class="text-xs md:text-[13px] text-slate-700 leading-7 space-y-2 font-medium">
+                                <p>السلام عليكم ورحمة الله وبركاته،،</p>
+                                <p>
+                                    يسرني ويسعدني أن أتقدم لك بأسمى آيات التهنئة والتقدير بمناسبة تكريمك في لوحة الشرف؛ وذلك نظير أخلاقك العالية التي تجسدت في تعاملك الراقي، وانضباطك المثالي في الحضور والمواظبة، بالإضافة إلى مستواك الدراسي العالي وتفوقك المستمر.
+                                </p>
+                                <p class="font-bold text-emerald-800">
+                                    أسأل الله العلي القدير أن يبارك في علمك وخلقك، وأن يكتب لك دوام التوفيق والسداد في مسيرتك القادمة.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-200 pt-3 mt-4 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 -mx-2 px-3 py-2 rounded-xl">
+                            <div class="flex flex-wrap items-center gap-4">
+                                <div>
+                                    <p class="text-[10px] text-slate-500 font-bold">الموجه الطلابي:</p>
+                                    <p class="text-xs font-black text-slate-900 mt-0.5">أ. عبدالله عبدالرحمن الشمري</p>
+                                </div>
+                                <div id="letter-principal-box" class="hidden border-r border-slate-300 pr-3">
+                                    <p class="text-[10px] text-slate-500 font-bold">مدير المجمع:</p>
+                                    <p id="letter-principal-name" class="text-xs font-black text-slate-900 mt-0.5"></p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-extrabold flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check"></i> شهادة فخر واعتزاز
+                                </span>
+                                <span class="text-[10px] text-slate-400 font-semibold">التوجيه الطلابي</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p id="envelope-hint" class="text-xs text-slate-500 font-bold mt-3 animate-pulse">
+                👆 انقر على الظرف لفتح الرسالة كاملة وإطلاق قصاصات التهنئة
+            </p>
+        </div>
+
+    </main>
+
+    <!-- نافذة التحقق من كلمة المرور السرية للإدارة -->
+    <div id="auth-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-right">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-base font-black text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> الدخول السري للإدارة
+                </h3>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-3 font-medium">أدخل رمز المرور الخاص بالموجه الطلابي لفتح لوحة التحكم:</p>
+            <input id="admin-pass-input" type="password" placeholder="أدخل رمز المرور" onkeydown="if(event.key==='Enter') verifyAdminPass()" class="w-full text-center text-sm p-3 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none mb-2">
+            <p id="auth-error-msg" class="text-xs text-red-600 font-bold mb-3 hidden">رمز المرور غير صحيح!</p>
+            <button onclick="verifyAdminPass()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold py-3 rounded-xl shadow transition-all">
+                دخول إلى لوحة الإدارة
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة استعراض أسباب التكريم -->
+    <div id="student-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all text-right">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 id="modal-name" class="text-xl font-black text-slate-800">اسم الطالب</h3>
+                <button onclick="closeStudentDetails()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600">
+                <div class="bg-emerald-50 text-emerald-900 p-3.5 rounded-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-500 text-lg"></i>
+                    <span id="modal-title">عنوان التميز</span>
+                </div>
+                <p><strong>التقييم العام:</strong> <span id="modal-grade" class="text-emerald-700 font-extrabold"></span></p>
+                <p id="modal-desc" class="leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-100 text-slate-700 font-medium"></p>
+            </div>
+            <div class="mt-6 text-left">
+                <button onclick="closeStudentDetails()" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all">
+                    إغلاق النافذة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة شهادة الشكر والتقدير القابلة للحفظ كصورة -->
+    <div id="cert-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl my-auto">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-certificate text-amber-500"></i> شهادة شكر وتقدير معتمدة
+                </h3>
+                <button onclick="closeCertModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto pb-2">
+                <div id="certificate-capture" dir="rtl" class="cert-frame rounded-2xl p-6 sm:p-10 text-center relative min-w-[320px]">
+                    <div class="flex items-center justify-between border-b-2 border-emerald-700/20 pb-4 mb-6">
+                        <div class="text-right text-[11px] sm:text-xs font-extrabold text-emerald-900 leading-relaxed">
+                            <p>المملكة العربية السعودية</p>
+                            <p>وزارة التعليم</p>
+                            <p class="text-emerald-700">مجمع عدي بن حاتم الطائي بعذفاء</p>
+                        </div>
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-emerald-50 rounded-2xl p-1.5 border border-emerald-600 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <path d="M50 15 L85 30 L50 45 L15 30 Z" fill="#047857"/>
+                                <path d="M25 42 L25 70 C25 78 40 82 50 82 C60 82 75 78 75 70 L75 42 L50 55 Z" fill="#065f46"/>
+                                <rect x="47" y="35" width="6" height="25" fill="#d97706"/>
+                                <circle cx="50" cy="32" r="10" fill="#10b981"/>
+                                <circle cx="43" cy="36" r="7" fill="#059669"/>
+                                <circle cx="57" cy="36" r="7" fill="#059669"/>
+                            </svg>
+                        </div>
+                        <div class="text-left text-[11px] sm:text-xs font-bold text-slate-600 leading-relaxed">
+                            <p>التوجيه الطلابي</p>
+                            <p>لوحة الشرف والتميز</p>
+                            <p class="text-amber-700 font-extrabold">معتمد</p>
+                        </div>
+                    </div>
+
+                    <div class="inline-flex items-center justify-center bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-black px-6 py-2 rounded-full mb-3 leading-normal">
+                        شهادة شكر وتقدير وتفوق
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-600 font-bold mb-2">
+                        يسر إدارة مجمع عدي بن حاتم الطائي بعذفاء والتوجيه الطلابي منح هذه الشهادة للابن المتألق:
+                    </p>
+
+                    <h2 id="cert-student-name" class="text-2xl sm:text-3xl font-black text-emerald-800 my-3 leading-relaxed">
+                        عمر هليل الشمري
+                    </h2>
+
+                    <p id="cert-student-badge" class="text-xs sm:text-sm font-extrabold text-amber-700 mb-4">
+                        وسام التميز: الأول على الصف
+                    </p>
+
+                    <p class="text-xs sm:text-sm text-slate-700 leading-7 max-w-xl mx-auto font-semibold mb-8">
+                        وذلك نظير تحلّيه بالأخلاق الإسلامية العالية، وانضباطه المثالي في الحضور والمواظبة، وتفوقه الدراسي الرفيع؛ متمنين له دوام التوفيق والنجاح.
+                    </p>
+
+                    <div class="flex items-end justify-around pt-4 border-t border-emerald-700/20 text-xs sm:text-sm">
+                        <div>
+                            <p class="text-[11px] text-slate-500 font-bold">الموجه الطلابي</p>
+                            <p class="font-black text-slate-900 mt-1">أ. عبدالله عبدالرحمن الشمري</p>
+                        </div>
+                        <div class="w-16 h-16 rounded-full border-2 border-dashed border-amber-500 flex flex-col items-center justify-center text-amber-700 opacity-85">
+                            <i class="fa-solid fa-award text-xl"></i>
+                            <span class="text-[9px] font-black mt-0.5">معتمد</span>
+                        </div>
+                        <div id="cert-principal-col" class="hidden">
+                            <p class="text-[11px] text-slate-500 font-bold">مدير المجمع</p>
+                            <p id="cert-principal-name" class="font-black text-slate-900 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="downloadCertificateImage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl shadow-md transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-image"></i> حفظ الشهادة كصورة لإرسالها بالواتساب
+                </button>
+                <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> طباعة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الباركود (QR Code) للوحة -->
+    <div id="qr-modal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="flex justify-between items-center mb-3 border-b pb-2">
+                <h3 class="text-base font-black text-slate-800">باركود لوحة الشرف</h3>
+                <button onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">امسح الرمز بكاميرا الجوال لفتح لوحة الشرف مباشرة أو اطبعه للوحة الإعلانات المدرسية:</p>
+            <div class="mb-3">
+                <input id="qr-url-input" type="text" value="https://honor-name.tiiny.site" oninput="generateQRCode()" class="w-full text-center text-xs p-2 rounded-xl border border-slate-300 font-mono text-slate-700 focus:border-emerald-500 focus:outline-none" dir="ltr">
+            </div>
+            <div id="qrcode-container" class="bg-white p-4 rounded-2xl border-2 border-emerald-600 inline-block shadow-inner my-2"></div>
+            <p class="text-[11px] font-extrabold text-emerald-800 mt-2">مجمع عدي بن حاتم الطائي بعذفاء</p>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-slate-900 text-white py-6 px-4 text-center mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400 font-medium">
+                جميع الحقوق محفوظة © مجمع عدي بن حاتم الطائي بعذفاء - وزارة التعليم
+            </p>
+            <div class="flex items-center gap-4">
+                <p id="secret-admin-trigger" onclick="handleSecretAdminTap()" class="text-xs text-emerald-400 font-bold select-none cursor-default">
+                    إعداد وإشراف الموجه الطلابي: أ. عبدالله عبدالرحمن الشمري
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة لوحة الإدارة السرية (إضافة / تعديل / حذف طلاب وتصدير الملف) -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl my-8 text-right">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-user-gear text-emerald-600"></i> إدارة طلاب لوحة الشرف
+                </h3>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- نموذج إضافة / تعديل طالب -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 id="form-mode-title" class="text-xs font-black text-emerald-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> إضافة طالب جديد إلى اللوحة:
+                    </h4>
+                    <button id="cancel-edit-btn" onclick="resetAdminForm()" class="hidden text-[11px] text-slate-500 hover:text-slate-800 underline font-bold">
+                        إلغاء التعديل
+                    </button>
+                </div>
+                <input type="hidden" id="edit-student-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">اسم الطالب الثلاثي *</label>
+                        <input id="new-student-name" type="text" placeholder="مثال: سعد محمد الشمري" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">اللقب أو الوسام</label>
+                        <input id="new-student-badge" type="text" value="نجم الأخلاق والانضباط والتفوق" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">لون البطاقة</label>
+                        <select id="new-student-theme" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none bg-white">
+                            <option value="emerald">أخضر زمردي (افتراضي)</option>
+                            <option value="blue">أزرق ملكي</option>
+                            <option value="amber">ذهبي عنبري</option>
+                            <option value="purple">بنفسجي ملكي</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-600 block mb-1">ملاحظة خاصة في رسالة الموجه (اختياري)</label>
+                        <input id="new-student-custom-msg" type="text" placeholder="اتركه فارغاً لاستخدام الرسالة الرسمية المعتمدة" class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+                <button id="save-student-btn" onclick="saveStudentForm()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i> إضافة الطالب للقائمة
+                </button>
+                <p id="admin-feedback" class="text-xs font-bold mt-2 hidden"></p>
+            </div>
+
+            <!-- إعدادات توقيع مدير المدرسة (اختياري) -->
+            <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 mb-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <label class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-signature"></i> اسم مدير المجمع (اختياري للشهادة والرسالة):
+                </label>
+                <input id="principal-name-input" type="text" placeholder="اتركه فارغاً لإخفاء خانة المدير" oninput="updatePrincipalName(this.value)" class="w-full sm:w-64 text-xs p-2 rounded-xl border border-emerald-300 bg-white focus:outline-none">
+            </div>
+
+            <!-- تغيير رمز المرور السري -->
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 mb-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <label class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-lock text-amber-500"></i> رمز المرور السري للإدارة:
+                </label>
+                <input id="admin-new-pass-input" type="text" placeholder="الرمز الحالي" oninput="updateAdminPassword(this.value)" class="w-full sm:w-64 text-xs p-2 rounded-xl border border-slate-300 bg-white focus:outline-none text-center font-bold">
+            </div>
+
+            <!-- قائمة الطلاب الحاليين مع زر التعديل والحذف -->
+            <div class="mb-5">
+                <h4 class="text-xs font-black text-slate-700 mb-2">الطلاب المدرجون حالياً في اللوحة:</h4>
+                <div id="admin-students-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- شريط حفظ وتصدير الملف المحدث -->
+            <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl space-y-3">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-xs text-emerald-950">
+                        <p class="font-black flex items-center gap-1.5">
+                            <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> المزامنة السحابية الفورية مفعّلة
+                        </p>
+                        <p class="text-[11px] text-emerald-800 mt-0.5">أي تعديل تحفظه هنا ينعكس فوراً لدى جميع الطلاب وأولياء الأمور دون إعادة رفع الموقع!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="saveAndReturnToBoard()" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-5 py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-check"></i> اعتماد ونشر التعديلات للجميع
+                        </button>
+                        <button onclick="downloadUpdatedHTML()" class="flex-1 sm:flex-initial bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow transition-all flex items-center justify-center gap-2" title="تحميل نسخة احتياطية">
+                            <i class="fa-solid fa-download text-emerald-400"></i> نسخة احتياطية (.html)
+                        </button>
+                    </div>
+                </div>
+                <!-- إعدادات الربط السحابي (للاستخدام على GitHub الخارجي) -->
+                <details class="bg-white/80 rounded-xl p-3 border border-emerald-200/80 text-right">
+                    <summary class="text-[11px] font-extrabold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+                        <span><i class="fa-solid fa-key text-amber-500 ml-1"></i> إعدادات الربط السحابي (عند الرفع على GitHub)</span>
+                        <span id="cloud-status-badge" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">متصل</span>
+                    </summary>
+                    <div class="mt-3 space-y-2 text-[11px] text-slate-600">
+                        <p>إعدادات مشروع <strong>honor-board-3e674</strong> مدمجة وجاهزة للعمل مباشرة عند الرفع على GitHub:</p>
+                        <textarea id="firebase-config-input" rows="3" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 rounded-lg border border-slate-300 font-mono text-[10px] focus:border-emerald-500 focus:outline-none"></textarea>
+                        <button onclick="saveCustomFirebaseConfig()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg font-bold text-[11px]">
+                            تحديث الربط السحابي
+                        </button>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // إعدادات الاتصال السحابي الفوري لمشروع honor-board-3e674
+        window.MANUAL_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCiIKfkD6x76vyaSJqIdghEks_Ki-FOdqM",
+            authDomain: "honor-board-3e674.firebaseapp.com",
+            projectId: "honor-board-3e674",
+            storageBucket: "honor-board-3e674.firebasestorage.app",
+            messagingSenderId: "302965270142",
+            appId: "1:302965270142:web:34906ebe00e9d7d6bc9a2f",
+            measurementId: "G-5282RWQ412"
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let boardDocRef = null;
+        let isRemoteSyncing = false;
+
+        async function initCloudSync() {
+            const badge = document.getElementById('cloud-status-badge');
+            try {
+                let config = null;
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    config = JSON.parse(__firebase_config);
+                } else if (window.MANUAL_FIREBASE_CONFIG) {
+                    config = window.MANUAL_FIREBASE_CONFIG;
+                } else {
+                    const savedCfg = window.name && window.name.startsWith('FB_CFG:') ? window.name.replace('FB_CFG:', '') : null;
+                    if (savedCfg) config = JSON.parse(savedCfg);
+                }
+
+                if (!config || !config.projectId) {
+                    if (badge) {
+                        badge.textContent = 'بانتظار إعداد الربط لـ GitHub';
+                        badge.className = 'text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full';
+                    }
+                    return;
+                }
+
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'adi-bin-hatim-honor-board';
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // المصادقة المجهولة أو المخصصة قبل الوصول لقاعدة البيانات
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                boardDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'honor_board', 'main');
+
+                if (badge) {
+                    badge.textContent = 'متصل بالسحابة ومباشر ✓';
+                    badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full';
+                }
+
+                // الاستماع الفوري لأي تغييرات على اللوحة
+                onSnapshot(boardDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        isRemoteSyncing = true;
+                        if (Array.isArray(data.students) && data.students.length > 0) {
+                            window.studentsData = data.students;
+                        }
+                        if (typeof data.principalName === 'string') {
+                            window.principalName = data.principalName;
+                        }
+                        if (typeof data.adminPass === 'string' && data.adminPass) {
+                            window.adminPassword = data.adminPass;
+                        }
+                        window.renderAllStudents();
+                        if (!document.getElementById('admin-modal').classList.contains('hidden')) {
+                            window.renderAdminList();
+                            document.getElementById('principal-name-input').value = window.principalName;
+                            document.getElementById('admin-new-pass-input').value = window.adminPassword;
+                        }
+                        isRemoteSyncing = false;
+                    } else {
+                        pushBoardToCloud();
+                    }
+                }, (err) => {
+                    console.error('Firestore Sync Error:', err);
+                });
+
+            } catch (e) {
+                console.error('Cloud Init Error:', e);
+                if (badge) {
+                    badge.textContent = 'تعذر الاتصال السحابي';
+                    badge.className = 'text-[10px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full';
+                }
+            }
+        }
+
+        async function pushBoardToCloud() {
+            if (!currentUser || !boardDocRef || isRemoteSyncing) return;
+            try {
+                await setDoc(boardDocRef, {
+                    students: window.studentsData,
+                    principalName: window.principalName || '',
+                    adminPass: window.adminPassword || '1447',
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('Save to Cloud Error:', e);
+            }
+        }
+
+        window.pushBoardToCloud = pushBoardToCloud;
+        window.saveCustomFirebaseConfig = function() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.projectId) throw new Error('Invalid');
+                window.MANUAL_FIREBASE_CONFIG = parsed;
+                window.name = 'FB_CFG:' + JSON.stringify(parsed);
+                initCloudSync();
+                window.showAdminFeedback('تم تحديث إعدادات الربط السحابي وتفعيل المزامنة المباشرة!');
+            } catch (e) {
+                window.showAdminFeedback('صيغة الإعدادات غير صحيحة، تأكد من نسخ كود JSON كاملاً.', true);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCloudSync();
+        });
+    </script>
+
+    <script>
+        // متغيرات الحالة للظرف البريدي والإدارة
+        let isEnvelopeOpen = false;
+        let currentStudentId = 'omar';
+        window.principalName = '';
+        window.adminPassword = '1447';
+
+        // إعدادات الألوان المتاحة للبطاقات
+        const themeStyles = {
+            emerald: {
+                corner: 'from-emerald-400 to-teal-600',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                numBg: 'bg-emerald-500',
+                avatarGrad: 'from-emerald-600 to-teal-500',
+                subtitleText: 'text-emerald-700',
+                tagText: 'text-emerald-700 bg-emerald-50',
+                primaryBtn: 'from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800',
+                secondaryBtn: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200',
+                tabActive: 'bg-emerald-600 text-white shadow-md',
+                nameColor: 'text-emerald-700',
+                closingColor: 'text-emerald-800'
+            },
+            blue: {
+                corner: 'from-blue-400 to-indigo-600',
+                badgeBg: 'bg-blue-100 text-blue-800',
+                numBg: 'bg-blue-600',
+                avatarGrad: 'from-blue-600 to-indigo-600',
+                subtitleText: 'text-blue-700',
+                tagText: 'text-blue-700 bg-blue-50',
+                primaryBtn: 'from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800',
+                secondaryBtn: 'bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200',
+                tabActive: 'bg-blue-600 text-white shadow-md',
+                nameColor: 'text-blue-700',
+                closingColor: 'text-blue-800'
+            },
+            amber: {
+                corner: 'from-amber-400 to-orange-600',
+                badgeBg: 'bg-amber-100 text-amber-800',
+                numBg: 'bg-amber-600',
+                avatarGrad: 'from-amber-600 to-orange-600',
+                subtitleText: 'text-amber-700',
+                tagText: 'text-amber-700 bg-amber-50',
+                primaryBtn: 'from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800',
+                secondaryBtn: 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200',
+                tabActive: 'bg-amber-600 text-white shadow-md',
+                nameColor: 'text-amber-700',
+                closingColor: 'text-amber-800'
+            },
+            purple: {
+                corner: 'from-purple-400 to-indigo-600',
+                badgeBg: 'bg-purple-100 text-purple-800',
+                numBg: 'bg-purple-600',
+                avatarGrad: 'from-purple-600 to-indigo-600',
+                subtitleText: 'text-purple-700',
+                tagText: 'text-purple-700 bg-purple-50',
+                primaryBtn: 'from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800',
+                secondaryBtn: 'bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-200',
+                tabActive: 'bg-purple-600 text-white shadow-md',
+                nameColor: 'text-purple-700',
+                closingColor: 'text-purple-800'
+            }
+        };
+
+        // قائمة الطلاب الأساسية
+        window.studentsData = [
+            {
+                id: 'omar',
+                name: 'عمر هليل الشمري',
+                badge: 'الأول على الصف',
+                theme: 'emerald',
+                claps: 12,
+                reason: 'تم تكريم الطالب نظير تحلّيه بالأخلاق الإسلامية الرفيعة، وانضباطه التام في الحضور المبكر والمواظبة، إلى جانب تفوقه الدراسي العالي في جميع المواد.',
+                messageMain: 'يسرني ويسعدني أن أتقدم لك بأسمى آيات التهنئة والتقدير بمناسبة تكريمك في لوحة الشرف؛ وذلك نظير أخلاقك العالية التي تجسدت في تعاملك الراقي، وانضباطك المثالي في الحضور والمواظبة، بالإضافة إلى مستواك الدراسي العالي وتفوقك المستمر.',
+                messageClosing: 'أسأل الله العلي القدير أن يبارك في علمك وخلقك، وأن يكتب لك دوام التوفيق والسداد في مسيرتك القادمة.'
+            },
+            {
+                id: 'hatem',
+                name: 'حاتم نواف الشمري',
+                badge: 'نجم الانضباط والتميز',
+                theme: 'blue',
+                claps: 15,
+                reason: 'تم تكريم الطالب تقديراً لأخلاقه العالية وتعاملاته الراقية مع معلميه وزملائه، والتزامه المنضبط بالحضور اليومي، وتحقيقه مستوى دراسياً متميزاً.',
+                messageMain: 'أبارك لك هذا التكريم المستحق في لوحة الشرف، ونفخر كثيراً بما تتحلى به من أخلاق رفيعة واحترام للجميع، والتزامك المنضبط بالحضور اليومي دون غياب، مقروناً بمستواك الدراسي العالي واجتهادك الدؤوب في طلب العلم.',
+                messageClosing: 'واصل هذا التميز والانضباط، فبك وبأمثالك من الطلاب القدوة نفخر ونعتز دائماً.'
+            },
+            {
+                id: 'ghaith',
+                name: 'غيث فايد الشمري',
+                badge: 'سفير الأخلاق والانضباط',
+                theme: 'amber',
+                claps: 14,
+                reason: 'تم تكريم الطالب لجمعه بين سمو الأخلاق وحسن التعامل، والانضباط الدائم في الحضور المدرسي، والتفوق الدراسي العالي في كافة المقررات.',
+                messageMain: 'أهنئك من القلب على هذا التكريم المشرف؛ فقد جمعت بفضل الله بين سمو الأخلاق وحسن السيرة، والانضباط التام في الحضور المدرسي، والمستوى الدراسي العالي الذي يضعك في طليعة الطلاب المتفوقين.',
+                messageClosing: 'وفقك الله وسدد خطاك، وزادك علماً وخلقاً ورفعة في الدنيا والآخرة.'
+            }
+        ];
+
+        // استخراج الحرف الأول والأخير للأيقونة الدائرية
+        function getInitials(fullName) {
+            const parts = fullName.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].charAt(0);
+            return parts[0].charAt(0) + '.' + parts[parts.length - 1].charAt(0);
+        }
+
+        // تحديث اسم مدير المدرسة في الرسالة والشهادة
+        function updatePrincipalName(val) {
+            window.principalName = val.trim();
+            const letterBox = document.getElementById('letter-principal-box');
+            const letterName = document.getElementById('letter-principal-name');
+            const certCol = document.getElementById('cert-principal-col');
+            const certName = document.getElementById('cert-principal-name');
+
+            if (window.principalName) {
+                letterName.textContent = window.principalName;
+                letterBox.classList.remove('hidden');
+                certName.textContent = window.principalName;
+                certCol.classList.remove('hidden');
+            } else {
+                letterBox.classList.add('hidden');
+                certCol.classList.add('hidden');
+            }
+        }
+
+        // عداد التشجيع والتصفيق التفاعلي
+        function cheerStudent(id, event) {
+            const st = window.studentsData.find(s => s.id === id);
+            if (!st) return;
+            st.claps = (st.claps || 0) + 1;
+            const countEl = document.getElementById('clap-count-' + id);
+            if (countEl) countEl.textContent = st.claps;
+
+            if (window.pushBoardToCloud) window.pushBoardToCloud();
+
+            const rect = event.currentTarget.getBoundingClientRect();
+            const icons = ['⭐', '👏', '🌟', '🎉'];
+            for (let i = 0; i < 4; i++) {
+                const span = document.createElement('span');
+                span.className = 'star-particle text-lg';
+                span.textContent = icons[i % icons.length];
+                span.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 50) + 'px';
+                span.style.top = (rect.top - 5) + 'px';
+                document.body.appendChild(span);
+                setTimeout(() => span.remove(), 850);
+            }
+        }
+
+        // رسم البطاقات وأزرار الرسائل ديناميكياً
+        window.renderAllStudents = function renderAllStudents() {
+            const grid = document.getElementById('students-grid');
+            const tabs = document.getElementById('student-tabs-container');
+            const countBadge = document.getElementById('students-count-badge');
+
+            if (countBadge) {
+                countBadge.textContent = `${window.studentsData.length} طلاب متألقين`;
+            }
+
+            grid.innerHTML = '';
+            tabs.innerHTML = '';
+
+            window.studentsData.forEach((st, idx) => {
+                const t = themeStyles[st.theme] || themeStyles.emerald;
+                const numStr = String(idx + 1).padStart(2, '0');
+                const initials = getInitials(st.name);
+                const firstName = st.name.trim().split(/\s+/)[0];
+                const claps = st.claps || 0;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl p-6 shadow-xl border border-slate-100 relative overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col justify-between group';
+                card.innerHTML = `
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${t.corner} rounded-bl-full opacity-15 group-hover:opacity-25 transition-opacity"></div>
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="${t.badgeBg} text-xs font-extrabold px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                                <i class="fa-solid fa-medal text-amber-500"></i> ${st.badge}
+                            </span>
+                            <div class="w-12 h-12 ${t.numBg} text-white rounded-2xl flex items-center justify-center font-bold text-xl shadow-md float-badge">
+                                ${numStr}
+                            </div>
+                        </div>
+
+                        <div class="text-center my-5">
+                            <div class="w-24 h-24 bg-gradient-to-tr ${t.avatarGrad} rounded-full mx-auto flex items-center justify-center text-white text-3xl font-black shadow-lg mb-4 border-4 border-white">
+                                ${initials}
+                            </div>
+                            <h4 class="text-xl font-black text-slate-800">${st.name}</h4>
+                            <p class="text-xs font-bold ${t.subtitleText} mt-1">نموذج الأخلاق العالية والانضباط والتفوق</p>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-2xl mb-5 border border-slate-100 space-y-2">
+                            <div class="flex justify-between items-center text-xs text-slate-600">
+                                <span class="font-semibold">المستوى الدراسي:</span>
+                                <span class="font-black ${t.tagText} px-2 py-0.5 rounded">ممتاز (100%)</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-slate-600">
+                                <span class="font-semibold">الانضباط في الحضور:</span>
+                                <span class="font-black ${t.tagText} px-2 py-0.5 rounded">مثالي بلا غياب</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-slate-600">
+                                <span class="font-semibold">الأخلاق والسلوك:</span>
+                                <span class="font-black ${t.tagText} px-2 py-0.5 rounded">قدوة حسنة</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="openStudentDetailsById('${st.id}')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-4 rounded-xl shadow transition-all flex items-center justify-center gap-2 text-xs">
+                            <i class="fa-solid fa-award text-amber-400"></i> أسباب التكريم
+                        </button>
+                        <button onclick="openStudentEnvelope('${st.id}')" class="w-full bg-gradient-to-r ${t.primaryBtn} text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs">
+                            <i class="fa-solid fa-envelope-open-text"></i> رسالة الموجه الطلابي لـ ${firstName}
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="openCertificateModal('${st.id}')" class="${t.secondaryBtn} border font-bold py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 text-[11px]">
+                                <i class="fa-solid fa-certificate text-amber-500"></i> شهادة شكر
+                            </button>
+                            <button onclick="cheerStudent('${st.id}', event)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 text-[11px]">
+                                <span>👏 تشجيع</span>
+                                <span id="clap-count-${st.id}" class="bg-white px-1.5 py-0.2 rounded-full font-black text-amber-900 shadow-xs">${claps}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+
+                const tabBtn = document.createElement('button');
+                tabBtn.id = 'btn-student-' + st.id;
+                tabBtn.onclick = () => selectStudentMessage(st.id, true);
+                tabBtn.className = 'student-msg-tab px-4 py-2 rounded-xl text-xs font-extrabold transition-all ' +
+                    (st.id === currentStudentId ? t.tabActive : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+                tabBtn.textContent = st.name;
+                tabs.appendChild(tabBtn);
+            });
+
+            if (window.studentsData.length > 0) {
+                const exists = window.studentsData.some(s => s.id === currentStudentId);
+                if (!exists) currentStudentId = window.studentsData[0].id;
+                selectStudentMessage(currentStudentId, false);
+            }
+            updatePrincipalName(window.principalName);
+        }
+
+        // تحديث نص الرسالة داخل الظرف وتفعيل زر الطالب المختار
+        function selectStudentMessage(id, autoOpen = false) {
+            const st = window.studentsData.find(s => s.id === id);
+            if (!st) return;
+            currentStudentId = id;
+            const t = themeStyles[st.theme] || themeStyles.emerald;
+
+            document.getElementById('letter-greeting').innerHTML = `ابني المتفوق: <span class="${t.nameColor}">${st.name}</span>.. حفظه الله`;
+            document.getElementById('letter-body').innerHTML = `
+                <p>السلام عليكم ورحمة الله وبركاته،،</p>
+                <p>${st.messageMain}</p>
+                <p class="font-bold ${t.closingColor}">${st.messageClosing}</p>
+            `;
+
+            window.studentsData.forEach(item => {
+                const btn = document.getElementById('btn-student-' + item.id);
+                const itemTheme = themeStyles[item.theme] || themeStyles.emerald;
+                if (btn) {
+                    btn.className = 'student-msg-tab px-4 py-2 rounded-xl text-xs font-extrabold transition-all ' +
+                        (item.id === id ? itemTheme.tabActive : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+                }
+            });
+
+            if (autoOpen) {
+                const envelope = document.getElementById('envelope');
+                const hint = document.getElementById('envelope-hint');
+                if (!isEnvelopeOpen) {
+                    isEnvelopeOpen = true;
+                    envelope.classList.add('open');
+                }
+                hint.textContent = `✨ رسالة تهنئة خاصة للطالب: ${st.name}`;
+                launchConfetti();
+                playFanfare();
+            }
+        }
+
+        // الانتقال المباشر من بطاقة الطالب إلى الظرف وفتح رسالته
+        function openStudentEnvelope(id) {
+            const container = document.getElementById('envelope-section-container');
+            container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => {
+                selectStudentMessage(id, true);
+            }, 450);
+        }
+
+        // دالة فتح/إغلاق الظرف مع إطلاق القصاصات والصوت
+        function toggleEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const hint = document.getElementById('envelope-hint');
+            const st = window.studentsData.find(s => s.id === currentStudentId) || window.studentsData[0];
+            if (!st) return;
+            
+            isEnvelopeOpen = !isEnvelopeOpen;
+            if (isEnvelopeOpen) {
+                envelope.classList.add('open');
+                hint.textContent = `✨ رسالة تهنئة خاصة للطالب: ${st.name}`;
+                launchConfetti();
+                playFanfare();
+            } else {
+                envelope.classList.remove('open');
+                hint.textContent = "👆 انقر على الظرف لفتح الرسالة كاملة وإطلاق قصاصات التهنئة";
+            }
+        }
+
+        // نافذة تفاصيل الطالب
+        function openStudentDetailsById(id) {
+            const st = window.studentsData.find(s => s.id === id);
+            if (!st) return;
+            document.getElementById('modal-name').textContent = st.name;
+            document.getElementById('modal-title').textContent = 'وسام الأخلاق والانضباط والتفوق (' + st.badge + ')';
+            document.getElementById('modal-grade').textContent = '100% ممتاز - حضور مثالي وانضباط تام';
+            document.getElementById('modal-desc').textContent = st.reason;
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+
+        function closeStudentDetails() {
+            document.getElementById('student-modal').classList.add('hidden');
+        }
+
+        // نافذة شهادة الشكر والتقدير
+        function openCertificateModal(id) {
+            const st = window.studentsData.find(s => s.id === id);
+            if (!st) return;
+            document.getElementById('cert-student-name').textContent = st.name;
+            document.getElementById('cert-student-badge').textContent = 'وسام التميز: ' + st.badge;
+            updatePrincipalName(window.principalName);
+            document.getElementById('cert-modal').classList.remove('hidden');
+            launchConfetti();
+        }
+
+        function closeCertModal() {
+            document.getElementById('cert-modal').classList.add('hidden');
+        }
+
+        async function downloadCertificateImage() {
+            const target = document.getElementById('certificate-capture');
+            const studentName = document.getElementById('cert-student-name').textContent.trim();
+            if (typeof html2canvas === 'undefined') {
+                window.print();
+                return;
+            }
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            const canvas = await html2canvas(target, {
+                scale: 3,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                logging: false,
+                onclone: (clonedDoc) => {
+                    const clonedCert = clonedDoc.getElementById('certificate-capture');
+                    if (clonedCert) {
+                        clonedCert.style.letterSpacing = '0px';
+                        clonedCert.querySelectorAll('*').forEach(el => {
+                            el.style.letterSpacing = '0px';
+                            el.style.fontFeatureSettings = '"liga" 1, "calt" 1';
+                        });
+                    }
+                }
+            });
+            canvas.toBlob(async (blob) => {
+                const fileName = `شهادة_شكر_${studentName.replace(/\s+/g, '_')}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: `شهادة شكر وتقدير - ${studentName}`,
+                            text: `تهنئة للطالب المتميز ${studentName} من مجمع عدي بن حاتم الطائي بعذفاء`
+                        });
+                        return;
+                    } catch (e) {
+                        if (e.name === 'AbortError') return;
+                    }
+                }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // نافذة الباركود (QR Code)
+        function openQrModal() {
+            const input = document.getElementById('qr-url-input');
+            if (window.location.href.startsWith('http')) {
+                input.value = window.location.href;
+            }
+            document.getElementById('qr-modal').classList.remove('hidden');
+            generateQRCode();
+        }
+
+        function closeQrModal() {
+            document.getElementById('qr-modal').classList.add('hidden');
+        }
+
+        function generateQRCode() {
+            const container = document.getElementById('qrcode-container');
+            const url = document.getElementById('qr-url-input').value.trim() || 'https://honor-name.tiiny.site';
+            container.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: url,
+                    width: 170,
+                    height: 170,
+                    colorDark: '#065f46',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        // دوال لوحة الإدارة السرية
+        let secretTapCount = 0;
+        let secretTapTimer = null;
+
+        function handleSecretAdminTap() {
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openAuthModal();
+            } else {
+                secretTapTimer = setTimeout(() => {
+                    secretTapCount = 0;
+                }, 1500);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                openAuthModal();
+            }
+        });
+
+        function openAuthModal() {
+            document.getElementById('admin-pass-input').value = '';
+            document.getElementById('auth-error-msg').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-pass-input').focus(), 100);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPass() {
+            const entered = document.getElementById('admin-pass-input').value.trim();
+            if (entered === (window.adminPassword || '1447')) {
+                closeAuthModal();
+                openAdminModal();
+            } else {
+                document.getElementById('auth-error-msg').classList.remove('hidden');
+            }
+        }
+
+        function updateAdminPassword(val) {
+            if (val.trim()) {
+                window.adminPassword = val.trim();
+            }
+        }
+
+        function openAdminModal() {
+            resetAdminForm();
+            document.getElementById('principal-name-input').value = window.principalName;
+            document.getElementById('admin-new-pass-input').value = window.adminPassword;
+            window.renderAdminList();
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        window.showAdminFeedback = function showAdminFeedback(msg, isError = false) {
+            const fb = document.getElementById('admin-feedback');
+            fb.textContent = msg;
+            fb.className = 'text-xs font-bold mt-2 ' + (isError ? 'text-red-600' : 'text-emerald-700');
+            fb.classList.remove('hidden');
+            setTimeout(() => fb.classList.add('hidden'), 3500);
+        }
+
+        window.renderAdminList = function renderAdminList() {
+            const list = document.getElementById('admin-students-list');
+            list.innerHTML = '';
+            window.studentsData.forEach((st, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black flex items-center justify-center">${idx + 1}</span>
+                        <div>
+                            <p class="text-xs font-black text-slate-800">${st.name}</p>
+                            <p class="text-[10px] text-slate-500">${st.badge}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="editStudent('${st.id}')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-pen"></i> تعديل
+                        </button>
+                        <button onclick="removeStudent('${st.id}')" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-trash-can"></i> حذف
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function editStudent(id) {
+            const st = window.studentsData.find(s => s.id === id);
+            if (!st) return;
+            document.getElementById('edit-student-id').value = st.id;
+            document.getElementById('new-student-name').value = st.name;
+            document.getElementById('new-student-badge').value = st.badge;
+            document.getElementById('new-student-theme').value = st.theme;
+            document.getElementById('new-student-custom-msg').value = st.messageMain;
+
+            document.getElementById('form-mode-title').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> تعديل بيانات الطالب: ${st.name}`;
+            document.getElementById('save-student-btn').innerHTML = `<i class="fa-solid fa-check"></i> حفظ التعديلات`;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        }
+
+        function resetAdminForm() {
+            document.getElementById('edit-student-id').value = '';
+            document.getElementById('new-student-name').value = '';
+            document.getElementById('new-student-badge').value = 'نجم الأخلاق والانضباط والتفوق';
+            document.getElementById('new-student-theme').value = 'emerald';
+            document.getElementById('new-student-custom-msg').value = '';
+
+            document.getElementById('form-mode-title').innerHTML = `<i class="fa-solid fa-user-plus"></i> إضافة طالب جديد إلى اللوحة:`;
+            document.getElementById('save-student-btn').innerHTML = `<i class="fa-solid fa-plus"></i> إضافة الطالب للقائمة`;
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function saveStudentForm() {
+            const editId = document.getElementById('edit-student-id').value;
+            const nameInput = document.getElementById('new-student-name');
+            const badgeInput = document.getElementById('new-student-badge');
+            const themeInput = document.getElementById('new-student-theme');
+            const customMsgInput = document.getElementById('new-student-custom-msg');
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                showAdminFeedback('يرجى كتابة اسم الطالب أولاً!', true);
+                return;
+            }
+
+            const badge = badgeInput.value.trim() || 'نجم الأخلاق والانضباط والتفوق';
+            const theme = themeInput.value || 'emerald';
+            const customMsg = customMsgInput.value.trim();
+            const defaultMsg = 'يسرني ويسعدني أن أتقدم لك بأسمى آيات التهنئة والتقدير بمناسبة تكريمك في لوحة الشرف؛ وذلك نظير أخلاقك العالية التي تجسدت في تعاملك الراقي، وانضباطك المثالي في الحضور والمواظبة، بالإضافة إلى مستواك الدراسي العالي وتفوقك المستمر.';
+
+            if (editId) {
+                const st = window.studentsData.find(s => s.id === editId);
+                if (st) {
+                    st.name = name;
+                    st.badge = badge;
+                    st.theme = theme;
+                    st.messageMain = customMsg || defaultMsg;
+                }
+                resetAdminForm();
+                window.renderAllStudents();
+                window.renderAdminList();
+                if (window.pushBoardToCloud) window.pushBoardToCloud();
+                window.showAdminFeedback(`تم تحديث بيانات الطالب (${name}) ومزامنتها سحابياً!`);
+            } else {
+                const newId = 'st_' + Date.now();
+                window.studentsData.push({
+                    id: newId,
+                    name: name,
+                    badge: badge,
+                    theme: theme,
+                    claps: 1,
+                    reason: 'تم تكريم الطالب نظير أخلاقه العالية، وانضباطه المثالي في الحضور المدرسي، ومستواه الدراسي الرفيع وتفوقه المستمر.',
+                    messageMain: customMsg || defaultMsg,
+                    messageClosing: 'أسأل الله العلي القدير أن يبارك في علمك وخلقك، وأن يكتب لك دوام التوفيق والسداد في مسيرتك القادمة.'
+                });
+                resetAdminForm();
+                window.renderAllStudents();
+                window.renderAdminList();
+                if (window.pushBoardToCloud) window.pushBoardToCloud();
+                window.showAdminFeedback(`تمت إضافة الطالب (${name}) ونشره في اللوحة للجميع!`);
+            }
+        }
+
+        function removeStudent(id) {
+            if (window.studentsData.length <= 1) {
+                window.showAdminFeedback('يجب أن يبقى طالب واحد على الأقل في لوحة الشرف!', true);
+                return;
+            }
+            window.studentsData = window.studentsData.filter(s => s.id !== id);
+            window.renderAllStudents();
+            window.renderAdminList();
+            if (window.pushBoardToCloud) window.pushBoardToCloud();
+            window.showAdminFeedback('تم حذف الطالب وتحديث اللوحة للجميع.');
+        }
+
+        // حفظ التعديلات وإغلاق نافذة الإدارة للعودة المباشرة إلى اللوحة
+        async function saveAndReturnToBoard() {
+            const nameInput = document.getElementById('new-student-name');
+            if (nameInput && nameInput.value.trim() !== '') {
+                saveStudentForm();
+            }
+            window.renderAllStudents();
+            if (window.pushBoardToCloud) {
+                await window.pushBoardToCloud();
+            }
+            closeAdminModal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // توليد نص HTML نظيف ومحدث (كخيار احتياطي)
+        function buildUpdatedHTMLString() {
+            closeAdminModal();
+            closeAuthModal();
+            closeStudentDetails();
+            closeCertModal();
+            closeQrModal();
+            const envelope = document.getElementById('envelope');
+            envelope.classList.remove('open');
+            isEnvelopeOpen = false;
+
+            document.getElementById('students-grid').innerHTML = '';
+            document.getElementById('student-tabs-container').innerHTML = '';
+
+            let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            
+            const serializedData = JSON.stringify(window.studentsData, null, 12);
+            htmlSource = htmlSource.replace(
+                /window\.studentsData = \[[\s\S]*?\];/,
+                `window.studentsData = ${serializedData};`
+            );
+            htmlSource = htmlSource.replace(
+                /window\.principalName = '.*?';/,
+                `window.principalName = '${window.principalName.replace(/'/g, "\\'")}';`
+            );
+            htmlSource = htmlSource.replace(
+                /window\.adminPassword = '.*?';/,
+                `window.adminPassword = '${window.adminPassword.replace(/'/g, "\\'")}';`
+            );
+
+            window.renderAllStudents();
+            return htmlSource;
+        }
+
+        function downloadUpdatedHTML() {
+            const htmlSource = buildUpdatedHTMLString();
+            const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'honor_board.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // نغمة تهنئة احتفالية عبر Web Audio API
+        function playFanfare() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.12);
+                    osc.stop(ctx.currentTime + i * 0.12 + 0.45);
+                });
+            } catch (e) {
+                // تجاهل في حال حظر الصوت تلقائياً
+            }
+        }
+
+        // القصاصات الاحتفالية (Confetti)
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#10b981', '#059669', '#f59e0b', '#3b82f6', '#8b5cf6', '#ec4899'];
+            const particles = [];
+
+            for (let i = 0; i < 90; i++) {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 14 - 4,
+                    radius: Math.random() * 5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12
+                });
+            }
+
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, index) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35;
+                    p.rotation += p.vRot;
+                    
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.radius, -p.radius, p.radius * 2, p.radius * 2);
+                    ctx.restore();
+                    
+                    if (p.y > canvas.height) {
+                        particles.splice(index, 1);
+                    }
+                });
+                
+                if (particles.length > 0) {
+                    requestAnimationFrame(update);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            update();
+        }
+
+        // تشغيل اللوحة عند اكتمال تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            window.renderAllStudents();
+        });
+    </script>
+</body>
+</html>
