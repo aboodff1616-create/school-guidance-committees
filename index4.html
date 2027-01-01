@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ظرف التميز والتكريم الطلابي | مجمع عدي بن حاتم الطائي بعذفاء</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Amiri & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- html2canvas for High-Res PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'tajawal': ['Tajawal', 'sans-serif'],
+                        'amiri': ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        royal: {
+                            navy: '#0B132B',
+                            dark: '#060A17',
+                            emerald: '#064E3B',
+                            burgundy: '#4C0519',
+                            creamGold: '#6B4E16',
+                            gold: '#D4AF37',
+                            goldLight: '#F3E5AB',
+                            goldDark: '#9A7408',
+                            cream: '#FDFBF7',
+                            paper: '#F8F4EA'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #0B132B;
+            color: #FDFBF7;
+            overflow-x: hidden;
+        }
+
+        .font-amiri {
+            font-family: 'Amiri', serif;
+        }
+
+        /* خلفية هندسية ملكية */
+        .bg-royal-pattern {
+            background-image:
+                radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px),
+                radial-gradient(rgba(212, 175, 55, 0.06) 1px, #0B132B 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+
+        /* تدرجات ذهبية */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA820A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #E8C766 0%, #D4AF37 50%, #B08814 100%);
+        }
+
+        .bg-gold-gradient:hover {
+            background: linear-gradient(135deg, #F6E9B9 0%, #E5C158 50%, #C69C22 100%);
+        }
+
+        /* =========================================================
+           آلية الظرف المُصلحة والمضمونة 100% (بدون تعارض preserve-3d)
+           ========================================================= */
+        .envelope-stage {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 165px; /* مساحة علوية كافية لارتفاع البطاقة بالكامل عند الفتح */
+            padding-bottom: 16px;
+        }
+
+        .envelope-box {
+            position: relative;
+            width: 100%;
+            max-width: 490px;
+            height: 315px;
+            border-radius: 18px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.35s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-box {
+                height: 335px;
+            }
+        }
+
+        .envelope-box:not(.is-open):hover {
+            transform: translateY(-4px);
+        }
+
+        /* 1. جسم الظرف الخلفي */
+        .env-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.75), 0 0 0 1.5px rgba(212, 175, 55, 0.45);
+            z-index: 10;
+            transition: background-color 0.4s ease;
+        }
+
+        /* 2. البطاقة الداخلية (ترتفع وتنتقل إلى z-index: 50 عند الفتح) */
+        .env-card {
+            position: absolute;
+            left: 4%;
+            right: 4%;
+            bottom: 14px;
+            height: 90%;
+            background: #FDFBF7;
+            color: #0B132B;
+            border-radius: 14px;
+            padding: 12px 14px;
+            border: 1.5px solid #D4AF37;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.7s ease;
+        }
+
+        /* 3. الجيب الأمامي للظرف (الطيات الجانبية والسفلية) */
+        .env-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        .env-pocket-left {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(0 0, 53% 52%, 0 100%);
+            transition: background-color 0.4s ease;
+        }
+
+        .env-pocket-right {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(100% 0, 47% 52%, 100% 100%);
+            transition: background-color 0.4s ease;
+        }
+
+        .env-pocket-bottom {
+            position: absolute;
+            inset: 0;
+            clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+            box-shadow: 0 -10px 22px rgba(0, 0, 0, 0.32);
+            transition: background-color 0.4s ease;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 14px;
+        }
+
+        /* 4. الغطاء العلوي (Flap) ينطوي بسلاسة للأعلى بدون تداخل */
+        .env-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 58%;
+            clip-path: polygon(0 0, 50% 96%, 100% 0);
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            transform-origin: top center;
+            z-index: 35;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, background-color 0.4s ease;
+        }
+
+        .env-flap::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(212, 175, 55, 0.35), transparent 80%);
+        }
+
+        /* 5. الختم الشمعي الذهبي المجسم */
+        .wax-seal {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 30% 30%, #FFF4BD, #D4AF37 55%, #8A6608 100%);
+            color: #2B1D00;
+            border: 3px dashed rgba(120, 86, 4, 0.65);
+            box-shadow:
+                0 12px 24px rgba(0, 0, 0, 0.6),
+                inset 0 3px 6px rgba(255, 255, 255, 0.65),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+        }
+
+        .wax-seal::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+        }
+
+        .envelope-box:not(.is-open):hover .wax-seal {
+            transform: translate(-50%, -50%) scale(1.08) rotate(3deg);
+        }
+
+        /* حالة الفتح الكاملة والمضمونة */
+        .envelope-box.is-open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -70%) scale(0.25) rotate(30deg);
+            pointer-events: none;
+        }
+
+        .envelope-box.is-open .env-flap {
+            transform: scaleY(-0.65);
+            opacity: 0.35;
+            z-index: 12;
+            pointer-events: none;
+        }
+
+        .envelope-box.is-open .env-card {
+            transform: translateY(-165px);
+            z-index: 50;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65), 0 0 0 2px #D4AF37;
+        }
+
+        /* ألوان الظرف الأربعة */
+        /* 1. كحلي ملكي */
+        .theme-navy .env-back { background-color: #0F172A; }
+        .theme-navy .env-pocket-left { background-color: #16223F; }
+        .theme-navy .env-pocket-right { background-color: #131E38; }
+        .theme-navy .env-pocket-bottom { background-color: #1E293B; }
+        .theme-navy .env-flap { background-color: #273754; }
+
+        /* 2. زمردي */
+        .theme-emerald .env-back { background-color: #022C22; }
+        .theme-emerald .env-pocket-left { background-color: #064E3B; }
+        .theme-emerald .env-pocket-right { background-color: #054232; }
+        .theme-emerald .env-pocket-bottom { background-color: #065F46; }
+        .theme-emerald .env-flap { background-color: #087858; }
+
+        /* 3. عنابي */
+        .theme-burgundy .env-back { background-color: #380613; }
+        .theme-burgundy .env-pocket-left { background-color: #580A1E; }
+        .theme-burgundy .env-pocket-right { background-color: #4B0819; }
+        .theme-burgundy .env-pocket-bottom { background-color: #6B0D25; }
+        .theme-burgundy .env-flap { background-color: #83112E; }
+
+        /* 4. كريمي ذهبي */
+        .theme-cream-gold .env-back { background-color: #4E3810; }
+        .theme-cream-gold .env-pocket-left { background-color: #705118; }
+        .theme-cream-gold .env-pocket-right { background-color: #634714; }
+        .theme-cream-gold .env-pocket-bottom { background-color: #85611E; }
+        .theme-cream-gold .env-flap { background-color: #9C7326; }
+
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55), 0 12px 24px rgba(0, 0, 0, 0.6); }
+            50% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0), 0 12px 24px rgba(0, 0, 0, 0.6); }
+        }
+        .pulse-seal {
+            animation: pulseGold 2.4s infinite;
+        }
+
+        /* =========================================================
+           تنسيقات نافذة التكبير الاحترافية (شهادة شرف رسمية)
+           ========================================================= */
+        .cert-modal-container {
+            width: min(94vw, 840px);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cert-scroll-wrapper {
+            overflow-y: auto;
+            max-height: calc(92vh - 74px);
+            scrollbar-width: thin;
+            scrollbar-color: #D4AF37 #F8F4EA;
+        }
+
+        .cert-paper {
+            background-color: #FDFBF7;
+            background-image:
+                radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+                linear-gradient(135deg, #FDFBF7 0%, #F7F1E3 100%);
+            background-size: 18px 18px, 100% 100%;
+            box-shadow: inset 0 0 40px rgba(212, 175, 55, 0.14);
+        }
+
+        /* تنسيق الطباعة الرسمية A4 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printOnlyArea, #printOnlyArea * {
+                visibility: visible;
+            }
+            #printOnlyArea {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                background: #FDFBF7 !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                padding: 10mm;
+                z-index: 99999;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-royal-pattern min-h-screen flex flex-col selection:bg-royal-gold selection:text-royal-navy">
+
+    <!-- =========================================================
+         1. الهوية والترويسة الرسمية (بدون ذكر اسم المُعد هنا)
+         ========================================================= -->
+    <header class="sticky top-0 z-40 bg-royal-dark/90 backdrop-blur-md border-b border-royal-gold/25 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 text-right">
+                <!-- شعار وزارة التعليم بتصميم SVG أنيق -->
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-royal-emerald to-royal-navy border border-royal-gold/55 flex items-center justify-center p-2 shadow-inner shrink-0">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار وزارة التعليم">
+                        <path d="M60 88C46 80 28 80 16 86V36C28 30 46 30 60 38C74 30 92 30 104 36V86C92 80 74 80 60 88Z" stroke="#D4AF37" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M60 38V88" stroke="#D4AF37" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M60 14V32" stroke="#10B981" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M47 22C52 17 68 17 73 22" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M43 28C50 23 70 23 77 28" stroke="#F3E5AB" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M26 48C35 45 45 46 52 50" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M26 60C35 57 45 58 52 62" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M94 48C85 45 75 46 68 50" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M94 60C85 57 75 58 68 62" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 text-[11px] sm:text-xs text-emerald-300 font-bold">
+                        <span>المملكة العربية السعودية</span>
+                        <span class="text-royal-gold">•</span>
+                        <span>وزارة التعليم</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-bold text-gold-gradient font-amiri leading-snug">
+                        مجمع عدي بن حاتم الطائي بعذفاء
+                    </h1>
+                    <p class="text-xs text-gray-300 font-medium">الإدارة العامة للتعليم بمنطقة الجوف</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-end sm:self-center">
+                <span class="bg-royal-gold/10 border border-royal-gold/30 text-royal-goldLight text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+                    <i class="fa-solid fa-award text-royal-gold"></i>
+                    <span>منصة ظرف التميز والتكريم الطلابي</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط تنبيه وضع الطالب عند فتح رابط مشفر -->
+    <div id="studentModeBanner" class="hidden bg-gradient-to-r from-royal-emerald via-emerald-900 to-royal-emerald border-b border-royal-gold/40 py-3 px-4 text-center">
+        <p class="text-sm sm:text-base font-bold text-royal-goldLight flex items-center justify-center gap-2">
+            <i class="fa-solid fa-envelope-open-text text-royal-gold text-lg animate-bounce"></i>
+            <span>بطاقة تكريم وتميز خاصة لك! انقر على الختم الشمعي الذهبي أو زر "افتح الظرف" بالأسفل.</span>
+        </p>
+    </div>
+
+    <!-- =========================================================
+         2. المحتوى الرئيسي (لوحة التخصيص + مسرح الظرف التفاعلي)
+         ========================================================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- العمود الأيمن: لوحة التخصيص الفوري (5 أعمدة) -->
+            <section id="customizationPanel" class="lg:col-span-5 bg-royal-dark/90 backdrop-blur-md border border-royal-gold/25 rounded-2xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-royal-gold/20 pb-3.5 mb-5">
+                    <h2 class="text-lg font-bold text-royal-gold flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>إعداد ظرف التميز الطلابي</span>
+                    </h2>
+                    <button type="button" onclick="resetPlatform()" class="text-xs text-gray-300 hover:text-royal-gold transition flex items-center gap-1 bg-white/5 hover:bg-white/10 px-2.5 py-1.5 rounded-lg">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>إعادة ضبط</span>
+                    </button>
+                </div>
+
+                <form id="envelopeForm" class="space-y-4" onsubmit="event.preventDefault();">
+                    <!-- 1. المناسبة التعليمية الـ 10 -->
+                    <div>
+                        <label for="occasionSelect" class="block text-sm font-bold text-royal-goldLight mb-1.5">
+                            <i class="fa-solid fa-graduation-cap text-royal-gold ml-1"></i>
+                            المناسبة التعليمية (تعبئة تلقائية للنص)
+                        </label>
+                        <select id="occasionSelect" class="w-full bg-royal-navy border border-royal-gold/40 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold focus:outline-none focus:border-royal-gold transition cursor-pointer">
+                            <option value="0">1. التفوق الدراسي والتميز العلمي</option>
+                            <option value="1">2. الانضباط المدرسي والمواظبة</option>
+                            <option value="2">3. حسن الخلق والسلوك الإيجابي</option>
+                            <option value="3">4. التميز والمشاركة الصفية</option>
+                            <option value="4">5. الإبداع في الإذاعة والأنشطة المدرسية</option>
+                            <option value="5">6. الموهبة والابتكار</option>
+                            <option value="6">7. التعاون وروح الفريق</option>
+                            <option value="7">8. المحافظة على البيئة والممتلكات المدرسية</option>
+                            <option value="8">9. تهنئة بالنجاح والانتقال للمرحلة التالية</option>
+                            <option value="9">10. شكر وتقدير لولي الأمر على المتابعة</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. التوقيعات المعتمدة (اسم المعلم + خيار وتعديل اسم مدير المدرسة) -->
+                    <div class="bg-white/5 border border-royal-gold/20 rounded-xl p-3.5 space-y-3">
+                        <div>
+                            <label for="teacherNameInput" class="block text-sm font-bold text-royal-goldLight mb-1.5">اسم المعلم</label>
+                            <input type="text" id="teacherNameInput" placeholder="أ. معلم المادة"
+                                class="w-full bg-royal-navy border border-royal-gold/30 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-royal-gold transition">
+                        </div>
+
+                        <div class="pt-2.5 border-t border-white/10 space-y-2.5">
+                            <label for="principalCheck" class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-royal-goldLight cursor-pointer select-none">
+                                <input type="checkbox" id="principalCheck" class="w-4 h-4 accent-royal-gold rounded cursor-pointer">
+                                <span>إضافة اعتماد مدير المدرسة</span>
+                            </label>
+
+                            <div id="principalInputWrapper" class="hidden">
+                                <label for="principalNameInput" class="block text-xs font-bold text-royal-goldLight mb-1">اسم مدير المدرسة (قابل للتعديل)</label>
+                                <input type="text" id="principalNameInput" placeholder="أ. خميس عبدالله الكويكبي"
+                                    class="w-full bg-royal-navy border border-royal-gold/30 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-royal-gold transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. نص رسالة التكريم -->
+                    <div>
+                        <label for="messageInput" class="block text-sm font-bold text-royal-goldLight mb-1.5">نص رسالة التكريم والتهنئة</label>
+                        <textarea id="messageInput" rows="3" placeholder="اكتب رسالة التهنئة والتحفيز..."
+                            class="w-full bg-royal-navy/90 border border-royal-gold/30 rounded-xl px-3.5 py-2.5 text-sm text-white leading-relaxed focus:outline-none focus:border-royal-gold transition resize-none"></textarea>
+                    </div>
+
+                    <!-- 4. التوقيعات المعتمدة (اسم المعلم + خيار مدير المدرسة) -->
+                    <div class="bg-white/5 border border-royal-gold/20 rounded-xl p-3.5 space-y-3">
+                        <div>
+                            <label for="teacherNameInput" class="block text-sm font-bold text-royal-goldLight mb-1.5">اسم المعلم (توقيع اليسار)</label>
+                            <input type="text" id="teacherNameInput" placeholder="أ. معلم المادة"
+                                class="w-full bg-royal-navy border border-royal-gold/30 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-royal-gold transition">
+                        </div>
+
+                        <div class="pt-2 border-t border-white/10">
+                            <label for="principalCheck" class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-royal-goldLight cursor-pointer select-none">
+                                <input type="checkbox" id="principalCheck" class="w-4 h-4 accent-royal-gold rounded cursor-pointer">
+                                <span>تفعيل اعتماد مدير المدرسة: <strong class="text-royal-gold">أ. خميس عبدالله الكويكبي</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 5. اختيار لون الظرف -->
+                    <div>
+                        <label class="block text-sm font-bold text-royal-goldLight mb-2">لون الظرف الملكي</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="themeButtons">
+                            <button type="button" data-theme="theme-navy" class="theme-btn active flex items-center gap-2 bg-royal-navy border-2 border-royal-gold px-2.5 py-2 rounded-xl text-xs font-bold text-white transition">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#1E293B] border border-royal-gold shrink-0"></span>
+                                <span>كحلي ملكي</span>
+                            </button>
+                            <button type="button" data-theme="theme-emerald" class="theme-btn flex items-center gap-2 bg-royal-navy/60 border border-white/15 hover:border-royal-gold/50 px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-200 transition">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#065F46] border border-white/40 shrink-0"></span>
+                                <span>زمردي</span>
+                            </button>
+                            <button type="button" data-theme="theme-burgundy" class="theme-btn flex items-center gap-2 bg-royal-navy/60 border border-white/15 hover:border-royal-gold/50 px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-200 transition">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#6B0D25] border border-white/40 shrink-0"></span>
+                                <span>عنابي</span>
+                            </button>
+                            <button type="button" data-theme="theme-cream-gold" class="theme-btn flex items-center gap-2 bg-royal-navy/60 border border-white/15 hover:border-royal-gold/50 px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-200 transition">
+                                <span class="w-3.5 h-3.5 rounded-full bg-[#9C7326] border border-white/40 shrink-0"></span>
+                                <span>كريمي ذهبي</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-emerald-300/85 flex items-center gap-1.5 pt-1">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>تُحفظ جميع التعديلات تلقائياً في متصفحك.</span>
+                    </p>
+                </form>
+            </section>
+
+            <!-- العمود الأيسر: مسرح الظرف التفاعلي وأزرار التحكم والمشاركة (7 أعمدة) -->
+            <section class="lg:col-span-7 flex flex-col items-center">
+                <div class="w-full bg-gradient-to-b from-royal-dark/80 to-royal-navy/95 border border-royal-gold/25 rounded-3xl p-4 sm:p-7 shadow-2xl flex flex-col items-center">
+
+                    <!-- تلميح علوي -->
+                    <div class="text-center mb-1">
+                        <span id="envelopeStatusHint" class="inline-flex items-center gap-2 bg-royal-gold/15 border border-royal-gold/35 text-royal-goldLight text-xs px-4 py-1.5 rounded-full">
+                            <i class="fa-solid fa-hand-pointer text-royal-gold animate-bounce"></i>
+                            <span>انقر على الختم الشمعي أو على الظرف لفتحه</span>
+                        </span>
+                    </div>
+
+                    <!-- مسرح الظرف -->
+                    <div class="envelope-stage">
+                        <div id="envelopeBox" class="envelope-box theme-navy" role="button" tabindex="0" aria-label="ظرف التميز والتكريم الطلابي">
+                            
+                            <!-- 1. خلفية الظرف -->
+                            <div class="env-back"></div>
+
+                            <!-- 2. البطاقة الداخلية -->
+                            <div id="envelopeCard" class="env-card">
+                                <div class="border-2 border-royal-gold/75 rounded-xl p-2.5 sm:p-3.5 h-full flex flex-col justify-between bg-[radial-gradient(#D4AF37_0.5px,transparent_0.5px)] [background-size:12px_12px]">
+                                    
+                                    <!-- ترويسة البطاقة المصغرة -->
+                                    <div class="text-center border-b border-royal-gold/30 pb-1.5">
+                                        <p class="text-[10px] font-bold text-royal-emerald">مجمع عدي بن حاتم الطائي بعذفاء</p>
+                                        <div class="inline-flex items-center gap-1.5 text-royal-goldDark text-xs font-bold mt-0.5">
+                                            <i id="miniOccasionIcon" class="fa-solid fa-trophy"></i>
+                                            <span id="miniOccasionTitle">التفوق الدراسي والتميز العلمي</span>
+                                        </div>
+                                        <h3 id="miniStudentName" class="font-amiri font-bold text-base sm:text-lg text-royal-navy mt-0.5 truncate">
+                                            محمد بن سلمان الشمري
+                                        </h3>
+                                        <p id="miniStudentGrade" class="text-[11px] font-semibold text-gray-600">
+                                            الثالث المتوسط
+                                        </p>
+                                    </div>
+
+                                    <!-- نص رسالة التكريم -->
+                                    <div class="my-auto py-1.5 text-center">
+                                        <p id="miniMessageBody" class="font-amiri text-xs sm:text-sm text-gray-800 leading-relaxed line-clamp-4">
+                                            بكل فخر واعتزاز نهنئك على تفوقك الدراسي الباهر وحرصك الدائم على التميز العلمي، سائلين الله لك دوام التوفيق والسداد والرفعة في الدنيا والآخرة.
+                                        </p>
+                                    </div>
+
+                                    <!-- التوقيعات الموحدة والمعتمدة inside mini card -->
+                                    <div class="pt-2 border-t border-royal-gold/35" dir="rtl">
+                                        <div id="miniSignaturesGrid" class="grid grid-cols-2 gap-1.5 sm:gap-2 items-stretch">
+                                            <!-- اليمين: الموجه الطلابي -->
+                                            <div class="order-1 flex flex-col items-center justify-center text-center bg-royal-gold/5 border border-royal-gold/25 rounded-lg py-1.5 px-1 min-h-[46px]">
+                                                <span class="block text-[9px] sm:text-[10px] font-bold text-royal-goldDark leading-tight">الموجه الطلابي</span>
+                                                <span class="block font-amiri font-bold text-[11px] sm:text-xs text-royal-navy leading-snug mt-0.5 truncate max-w-full">أ. عبدالله عبدالرحمن الشمري</span>
+                                            </div>
+                                            <!-- الوسط (عند تفعيل المدير) أو اليسار (بدون المدير): المعلم -->
+                                            <div class="order-2 flex flex-col items-center justify-center text-center bg-royal-gold/5 border border-royal-gold/25 rounded-lg py-1.5 px-1 min-h-[46px]">
+                                                <span class="block text-[9px] sm:text-[10px] font-bold text-royal-goldDark leading-tight">المعلم</span>
+                                                <span id="miniTeacherName" class="block font-amiri font-bold text-[11px] sm:text-xs text-royal-navy leading-snug mt-0.5 truncate max-w-full">أ. معلم المادة</span>
+                                            </div>
+                                            <!-- اليسار (عند تفعيل المدير): مدير المدرسة -->
+                                            <div id="miniPrincipalBox" class="order-3 hidden flex-col items-center justify-center text-center bg-royal-gold/5 border border-royal-gold/25 rounded-lg py-1.5 px-1 min-h-[46px]">
+                                                <span class="block text-[9px] sm:text-[10px] font-bold text-royal-goldDark leading-tight">مدير المدرسة</span>
+                                                <span id="miniPrincipalName" class="block font-amiri font-bold text-[11px] sm:text-xs text-royal-navy leading-snug mt-0.5 truncate max-w-full">أ. خميس عبدالله الكويكبي</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- 3. الجيب الأمامي للظرف -->
+                            <div class="env-pocket">
+                                <div class="env-pocket-left"></div>
+                                <div class="env-pocket-right"></div>
+                                <div class="env-pocket-bottom px-4">
+                                    <div class="bg-black/40 backdrop-blur-xs px-4 py-1.5 rounded-full border border-royal-gold/45 max-w-[90%] text-center">
+                                        <p id="envelopeFrontLabel" class="text-xs sm:text-sm text-royal-goldLight font-amiri font-bold truncate">
+                                            إلى الطالب المتميز: محمد بن سلمان الشمري
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. الغطاء العلوي -->
+                            <div class="env-flap"></div>
+
+                            <!-- 5. الختم الشمعي الذهبي المجسم -->
+                            <div id="waxSeal" class="wax-seal pulse-seal">
+                                <i class="fa-solid fa-award text-2xl drop-shadow"></i>
+                                <span class="text-[9px] font-extrabold mt-0.5">افتح الظرف</span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- أزرار التحكم الأساسية أسفل الظرف مباشرة -->
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-3 w-full">
+                        <button type="button" id="toggleEnvelopeBtn" onclick="toggleEnvelope()" class="bg-gold-gradient text-royal-navy font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg shadow-royal-gold/25 hover:scale-105 transition flex items-center gap-2">
+                            <i id="toggleEnvelopeIcon" class="fa-solid fa-envelope-open"></i>
+                            <span id="toggleEnvelopeText">افتح الظرف</span>
+                        </button>
+
+                        <button type="button" onclick="openCertificateModal()" class="bg-white/10 hover:bg-white/20 text-royal-goldLight border border-royal-gold/40 font-bold text-sm px-5 py-3 rounded-xl shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-expand text-royal-gold"></i>
+                            <span>تكبير الشهادة وحفظها</span>
+                        </button>
+                    </div>
+
+                    <!-- أزرار المشاركة السريعة والطباعة -->
+                    <div class="mt-5 pt-4 border-t border-royal-gold/20 w-full flex flex-wrap items-center justify-center gap-2.5">
+                        <button type="button" onclick="copyEncryptedShareLink()" class="bg-royal-navy hover:bg-slate-800 text-royal-goldLight border border-royal-gold/35 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-link text-royal-gold"></i>
+                            <span>نسخ رابط الطالب المشفّر</span>
+                        </button>
+
+                        <button type="button" onclick="shareOnWhatsApp()" class="bg-[#128C7E] hover:bg-[#0E7266] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>إرسال عبر واتساب</span>
+                        </button>
+
+                        <button type="button" onclick="downloadCertificatePNG()" class="bg-royal-emerald hover:bg-emerald-800 text-white border border-emerald-400/30 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-image"></i>
+                            <span>حفظ كصورة PNG</span>
+                        </button>
+
+                        <button type="button" onclick="printOfficialCertificate()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-solid fa-print text-royal-gold"></i>
+                            <span>طباعة A4</span>
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- =========================================================
+         3. التذييل السفلي الرسمي (Footer) - حصر عبارة الإعداد هنا فقط
+         ========================================================= -->
+    <footer class="bg-royal-dark border-t border-royal-gold/25 py-6 px-4 text-center mt-8">
+        <div class="max-w-4xl mx-auto space-y-1.5">
+            <p class="font-amiri text-xl text-gold-gradient font-bold">مجمع عدي بن حاتم الطائي بعذفاء</p>
+            <p class="text-sm text-royal-cream font-bold">إعداد الموجه الطلابي / عبدالله عبدالرحمن الشمري</p>
+            <p class="text-xs text-gray-400">الإدارة العامة للتعليم بمنطقة الجوف • وزارة التعليم &copy; <span id="footerYear"></span></p>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         4. نافذة التكبير الاحترافية (شهادة شرف وتقدير رسمية)
+         ========================================================= -->
+    <div id="certificateModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+        <div class="cert-modal-container bg-royal-cream text-royal-navy rounded-2xl p-2 sm:p-3 shadow-2xl border-2 border-royal-gold relative">
+            
+            <!-- زر الإغلاق -->
+            <button type="button" onclick="closeCertificateModal()" class="absolute -top-3 -left-3 sm:-top-4 sm:-left-4 w-10 h-10 rounded-full bg-royal-navy text-royal-gold border-2 border-royal-gold flex items-center justify-center shadow-xl hover:scale-110 transition z-20" title="إغلاق">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <!-- حاوية التمرير المتجاوبة -->
+            <div class="cert-scroll-wrapper rounded-xl">
+                <div id="officialCertificatePaper" class="cert-paper border-[3px] border-royal-gold rounded-xl p-3 sm:p-5 text-center relative overflow-hidden">
+                    
+                    <!-- إطار داخلي مزدوج مزخرف -->
+                    <div class="border-2 border-dashed border-royal-gold/80 rounded-lg p-4 sm:p-7 relative">
+                        
+                        <!-- زخارف الزوايا الهندسية الأربعة -->
+                        <svg class="w-10 h-10 sm:w-12 sm:h-12 text-royal-gold absolute top-1.5 right-1.5 pointer-events-none" viewBox="0 0 60 60" fill="none">
+                            <path d="M56 4H12C7.58172 4 4 7.58172 4 12V56" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M48 11H16C13.2386 11 11 13.2386 11 16V48" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="18" cy="18" r="3" fill="currentColor"/>
+                        </svg>
+                        <svg class="w-10 h-10 sm:w-12 sm:h-12 text-royal-gold absolute top-1.5 left-1.5 -scale-x-100 pointer-events-none" viewBox="0 0 60 60" fill="none">
+                            <path d="M56 4H12C7.58172 4 4 7.58172 4 12V56" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M48 11H16C13.2386 11 11 13.2386 11 16V48" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="18" cy="18" r="3" fill="currentColor"/>
+                        </svg>
+                        <svg class="w-10 h-10 sm:w-12 sm:h-12 text-royal-gold absolute bottom-1.5 right-1.5 -scale-y-100 pointer-events-none" viewBox="0 0 60 60" fill="none">
+                            <path d="M56 4H12C7.58172 4 4 7.58172 4 12V56" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M48 11H16C13.2386 11 11 13.2386 11 16V48" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="18" cy="18" r="3" fill="currentColor"/>
+                        </svg>
+                        <svg class="w-10 h-10 sm:w-12 sm:h-12 text-royal-gold absolute bottom-1.5 left-1.5 scale-x-[-1] scale-y-[-1] pointer-events-none" viewBox="0 0 60 60" fill="none">
+                            <path d="M56 4H12C7.58172 4 4 7.58172 4 12V56" stroke="currentColor" stroke-width="2.5"/>
+                            <path d="M48 11H16C13.2386 11 11 13.2386 11 16V48" stroke="currentColor" stroke-width="1.5"/>
+                            <circle cx="18" cy="18" r="3" fill="currentColor"/>
+                        </svg>
+
+                        <!-- العلامة المائية الخفيفة لشعار الوزارة -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.045]">
+                            <svg viewBox="0 0 120 120" class="w-64 h-64 sm:w-80 sm:h-80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M60 88C46 80 28 80 16 86V36C28 30 46 30 60 38C74 30 92 30 104 36V86C92 80 74 80 60 88Z" stroke="#0B132B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M60 38V88" stroke="#0B132B" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M60 14V32" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M47 22C52 17 68 17 73 22" stroke="#064E3B" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M43 28C50 23 70 23 77 28" stroke="#9A7408" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- 1. الترويسة الثلاثية المتوازنة -->
+                        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 items-center border-b-2 border-royal-gold/45 pb-4 mb-5 gap-3">
+                            <!-- اليمين -->
+                            <div class="text-center sm:text-right space-y-0.5">
+                                <p class="text-[11px] sm:text-xs font-bold text-royal-emerald">المملكة العربية السعودية</p>
+                                <p class="text-[11px] sm:text-xs font-bold text-royal-navy">وزارة التعليم</p>
+                                <p class="text-[10px] sm:text-[11px] font-semibold text-gray-700">الإدارة العامة للتعليم بمنطقة الجوف</p>
+                                <p class="text-xs sm:text-sm font-bold text-royal-goldDark font-amiri pt-0.5">مجمع عدي بن حاتم الطائي بعذفاء</p>
+                            </div>
+
+                            <!-- المنتصف: شعار الوزارة -->
+                            <div class="flex flex-col items-center justify-center">
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-royal-navy to-royal-emerald border-2 border-royal-gold p-2.5 shadow-[0_0_20px_rgba(212,175,55,0.4)] flex items-center justify-center">
+                                    <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M60 88C46 80 28 80 16 86V36C28 30 46 30 60 38C74 30 92 30 104 36V86C92 80 74 80 60 88Z" stroke="#D4AF37" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M60 38V88" stroke="#D4AF37" stroke-width="3.5" stroke-linecap="round"/>
+                                        <path d="M60 14V32" stroke="#10B981" stroke-width="4.5" stroke-linecap="round"/>
+                                        <path d="M47 22C52 17 68 17 73 22" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                                        <path d="M43 28C50 23 70 23 77 28" stroke="#F3E5AB" stroke-width="3" stroke-linecap="round"/>
+                                        <path d="M26 48C35 45 45 46 52 50" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="M26 60C35 57 45 58 52 62" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="M94 48C85 45 75 46 68 50" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="M94 60C85 57 75 58 68 62" stroke="#F3E5AB" stroke-width="2.5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- اليسار: العام الدراسي ونوع المناسبة -->
+                            <div class="text-center sm:text-left flex flex-col items-center sm:items-end justify-center space-y-1">
+                                <span class="inline-flex items-center gap-1.5 bg-royal-navy text-royal-gold border border-royal-gold/60 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
+                                    <i id="certOccasionIcon" class="fa-solid fa-trophy text-xs"></i>
+                                    <span id="certOccasionTitle">التفوق الدراسي والتميز العلمي</span>
+                                </span>
+                                <p class="text-[11px] font-bold text-royal-emerald">العام الدراسي ١٤٤٨هـ</p>
+                                <p id="certDateDisplay" class="text-[10px] text-gray-500 font-medium"></p>
+                            </div>
+                        </div>
+
+                        <!-- 2. عنوان الشهادة -->
+                        <div class="relative z-10 mb-3">
+                            <h2 class="font-amiri font-bold text-2xl sm:text-4xl text-royal-goldDark tracking-wide">
+                                شهادة شكر وتقدير وتميز
+                            </h2>
+                            <div class="flex items-center justify-center gap-2 mt-1.5">
+                                <span class="h-[1.5px] w-14 sm:w-24 bg-gradient-to-l from-royal-gold to-transparent"></span>
+                                <i class="fa-solid fa-diamond text-[9px] text-royal-gold"></i>
+                                <span class="h-[1.5px] w-14 sm:w-24 bg-gradient-to-r from-royal-gold to-transparent"></span>
+                            </div>
+                        </div>
+
+                        <!-- 3. عبارة التقديم -->
+                        <p class="relative z-10 text-xs sm:text-base font-semibold text-gray-700 mb-3 px-2">
+                            يسر إدارة مجمع عدي بن حاتم الطائي بعذفاء والتوجيه الطلابي أن يتقدما بخالص التهنئة والتقدير للابن الطالب:
+                        </p>
+
+                        <!-- 4. اسم الطالب والصف -->
+                        <div class="relative z-10 my-2 flex flex-col items-center">
+                            <div class="inline-block bg-gradient-to-r from-royal-navy via-slate-800 to-royal-navy border-2 border-royal-gold rounded-2xl px-6 sm:px-10 py-2.5 shadow-md max-w-full">
+                                <h3 id="certStudentName" class="font-amiri font-bold text-xl sm:text-3xl text-royal-goldLight">
+                                    محمد بن سلمان الشمري
+                                </h3>
+                            </div>
+                            <div class="mt-2">
+                                <span id="certStudentGrade" class="inline-block bg-royal-gold/15 border border-royal-gold/50 text-royal-navy font-bold text-xs sm:text-sm px-4 py-0.5 rounded-full">
+                                    الصف: الثالث المتوسط
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 5. نص رسالة التكريم -->
+                        <div class="relative z-10 bg-white/85 border border-royal-gold/35 rounded-xl p-4 sm:p-6 my-4 shadow-inner">
+                            <p id="certMessageBody" class="font-amiri text-base sm:text-xl text-gray-800 leading-[1.9]">
+                                بكل فخر واعتزاز نهنئك على تفوقك الدراسي الباهر وحرصك الدائم على التميز العلمي، سائلين الله لك دوام التوفيق والسداد والرفعة في الدنيا والآخرة.
+                            </p>
+                            <p class="font-amiri font-bold text-sm sm:text-base text-royal-emerald mt-2.5">
+                                سائلين الله له دوام التوفيق والسداد، وأن ينفع به دينه ومليكه ووطنه.
+                            </p>
+                        </div>
+
+                        <!-- 6. الختم الدائري الذهبي "مُعتمد" والتوقيعات الموحدة -->
+                        <div class="relative z-10 pt-3 border-t-2 border-royal-gold/40" dir="rtl">
+                            <div class="flex items-center justify-center mb-3">
+                                <div class="w-16 h-16 rounded-full border-2 border-dashed border-royal-gold/70 bg-royal-gold/5 flex flex-col items-center justify-center text-royal-goldDark -rotate-12">
+                                    <span class="text-[8px] font-bold">مجمع عدي بن حاتم</span>
+                                    <span class="text-[11px] font-extrabold border-y border-royal-gold/60 px-1.5 my-0.5">مُـعـتـمـد</span>
+                                    <span class="text-[7px] font-bold">التوجيه الطلابي</span>
+                                </div>
+                            </div>
+
+                            <div id="certSignaturesGrid" class="grid grid-cols-2 gap-2.5 sm:gap-4 items-stretch text-center">
+                                <!-- اليمين: الموجه الطلابي -->
+                                <div class="order-1 flex flex-col items-center justify-center bg-royal-gold/5 border border-royal-gold/30 rounded-xl py-3 px-2 sm:px-3 min-h-[82px]">
+                                    <p class="text-xs sm:text-sm font-bold text-royal-goldDark leading-tight">الموجه الطلابي</p>
+                                    <p class="font-amiri font-bold text-sm sm:text-lg text-royal-navy leading-snug mt-1">أ. عبدالله عبدالرحمن الشمري</p>
+                                    <div class="w-20 sm:w-24 h-0.5 bg-royal-gold/60 mt-2 mx-auto"></div>
+                                </div>
+
+                                <!-- الوسط (عند تفعيل المدير) أو اليسار (بدون المدير): المعلم -->
+                                <div class="order-2 flex flex-col items-center justify-center bg-royal-gold/5 border border-royal-gold/30 rounded-xl py-3 px-2 sm:px-3 min-h-[82px]">
+                                    <p class="text-xs sm:text-sm font-bold text-royal-goldDark leading-tight">المعلم</p>
+                                    <p id="certTeacherName" class="font-amiri font-bold text-sm sm:text-lg text-royal-navy leading-snug mt-1">أ. معلم المادة</p>
+                                    <div class="w-20 sm:w-24 h-0.5 bg-royal-gold/60 mt-2 mx-auto"></div>
+                                </div>
+
+                                <!-- اليسار (عند تفعيل المدير): مدير المدرسة -->
+                                <div id="certPrincipalBox" class="order-3 hidden flex-col items-center justify-center bg-royal-gold/5 border border-royal-gold/30 rounded-xl py-3 px-2 sm:px-3 min-h-[82px]">
+                                    <p class="text-xs sm:text-sm font-bold text-royal-goldDark leading-tight">مدير المدرسة</p>
+                                    <p id="certPrincipalName" class="font-amiri font-bold text-sm sm:text-lg text-royal-navy leading-snug mt-1">أ. خميس عبدالله الكويكبي</p>
+                                    <div class="w-20 sm:w-24 h-0.5 bg-royal-gold/60 mt-2 mx-auto"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم داخل نافذة الشهادة -->
+            <div class="p-2.5 bg-royal-navy/5 rounded-b-xl flex flex-wrap items-center justify-center gap-2 mt-1.5">
+                <button type="button" onclick="downloadCertificatePNG()" class="bg-royal-navy hover:bg-slate-800 text-royal-gold font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow">
+                    <i class="fa-solid fa-download"></i>
+                    <span>حفظ كصورة PNG</span>
+                </button>
+                <button type="button" onclick="printOfficialCertificate()" class="bg-royal-emerald hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow">
+                    <i class="fa-solid fa-print"></i>
+                    <span>طباعة رسمية A4</span>
+                </button>
+                <button type="button" onclick="copyEncryptedShareLink()" class="bg-gold-gradient text-royal-navy font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow">
+                    <i class="fa-solid fa-link"></i>
+                    <span>نسخ رابط الطالب</span>
+                </button>
+                <button type="button" onclick="shareOnWhatsApp()" class="bg-[#128C7E] hover:bg-[#0E7266] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <span>واتساب</span>
+                </button>
+                <button type="button" onclick="closeCertificateModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الطباعة الرسمية A4 -->
+    <div id="printOnlyArea" class="hidden"></div>
+
+    <!-- إشعار Toast أنيق -->
+    <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-royal-dark border border-royal-gold text-royal-cream px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-royal-gold text-lg"></i>
+            <span id="toastMessage">تمت العملية بنجاح</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         5. المنطق البرمجي (JavaScript)
+         ========================================================= -->
+    <script>
+        // المناسبات التعليمية الـ 10 الجاهزة
+        const OCCASIONS_DATA = [
+            {
+                title: "التفوق الدراسي والتميز العلمي",
+                icon: "fa-trophy",
+                text: "بكل فخر واعتزاز نهنئك يا بطل على تفوقك الدراسي الباهر وحرصك الدائم على التميز العلمي، سائلين الله لك دوام التوفيق والسداد والرفعة في الدنيا والآخرة."
+            },
+            {
+                title: "الانضباط المدرسي والمواظبة",
+                icon: "fa-clock",
+                text: "نُشيد بانضباطك المثالي ومواظبتك المستمرة على الحضور المبكر، فالتزامك يعكس وعيك العالي ومسؤوليتك نحو مستقبلك المشرق. بوركت جهودك يا بطل."
+            },
+            {
+                title: "حسن الخلق والسلوك الإيجابي",
+                icon: "fa-heart",
+                text: "إنما الأمم الأخلاق ما بقيت.. نُكرمك اليوم تقديراً لأخلاقك الرفيعة وتعاملَك الراقي مع معلميك وزملائك، لتكون خير قدوة حسنة في مدرستك ومجتمعك."
+            },
+            {
+                title: "التميز والمشاركة الصفية",
+                icon: "fa-hand-sparkles",
+                text: "نثمن تفاعلك الإيجابي ومشاركتك الصفية المتميزة التي أثرت الحصص الدراسية وأظهرت شغفك بالعلم والمعرفة. استمر في هذا التألق والعطاء."
+            },
+            {
+                title: "الإبداع في الإذاعة والأنشطة المدرسية",
+                icon: "fa-microphone-lines",
+                text: "أبدعت وتألقت عبر أثير الإذاعة المدرسية والأنشطة الطلابية بإلقائك المميز وحضورك الواثق، مما أضفى على مدرستنا روح الإبداع والحيوية. فخورون بك."
+            },
+            {
+                title: "الموهبة والابتكار",
+                icon: "fa-lightbulb",
+                text: "الموهبة بذرة تنمو بالرعاية والاجتهاد، وقد أثبتَّ بأفكارك الإبداعية ومهاراتك الفريدة أنك من المبدعين الواعدين الذين نفخر بهم في مجمعنا التعليمي."
+            },
+            {
+                title: "التعاون وروح الفريق",
+                icon: "fa-people-group",
+                text: "نُقدر روح التعاون الجميلة ومبادرتك الدائمة لمساعدة زملائك والعمل بروح الفريق الواحد، فبأمثالك يزدهر المجتمع المدرسي بالمحبة والإخاء."
+            },
+            {
+                title: "المحافظة على البيئة والممتلكات المدرسية",
+                icon: "fa-seedling",
+                text: "شكراً لحرصك الواعي على نظافة بيئتك المدرسية والمحافظة على ممتلكاتها، فهذا السلوك الحضاري يدل على انتمائك الصادق وحبك لمدرستك ووطنك."
+            },
+            {
+                title: "تهنئة بالنجاح والانتقال للمرحلة التالية",
+                icon: "fa-graduation-cap",
+                text: "مبارك لك هذا النجاح المشرف والانتقال إلى المرحلة التالية، قطفت ثمار اجتهادك ونتمنى لك مستقبلاً زاهراً حافلاً بالإنجازات والقمم العالية."
+            },
+            {
+                title: "شكر وتقدير لولي الأمر على المتابعة",
+                icon: "fa-handshake-angle",
+                text: "نتقدم بوافر الشكر والتقدير لولي أمرك الكريم على متابعته المثمرة، ولك يا بطل على استجابتك واجتهادك، فالشراكة بين البيت والمدرسة تصنع التميز."
+            }
+        ];
+
+        const STORAGE_KEY = 'adi_hatim_honor_envelope_state_v2';
+
+        // الحالة الافتراضية
+        let state = {
+            occasionIndex: 0,
+            studentName: "محمد بن سلمان الشمري",
+            grade: "الثالث المتوسط",
+            message: OCCASIONS_DATA[0].text,
+            teacherName: "أ. معلم المادة",
+            principalName: "أ. خميس عبدالله الكويكبي",
+            includePrincipal: false,
+            theme: "theme-navy",
+            isOpen: false,
+            isSharedStudentMode: false
+        };
+// ... existing code ... -->
+        // ربط جميع الأحداث
+        function bindEvents() {
+            const occasionSelect = document.getElementById('occasionSelect');
+            const studentNameInput = document.getElementById('studentNameInput');
+            const gradeInput = document.getElementById('gradeInput');
+            const messageInput = document.getElementById('messageInput');
+            const teacherNameInput = document.getElementById('teacherNameInput');
+            const principalCheck = document.getElementById('principalCheck');
+            const principalNameInput = document.getElementById('principalNameInput');
+            const envelopeBox = document.getElementById('envelopeBox');
+// ... existing code ... -->
+            // تعديل اسم المعلم
+            teacherNameInput.addEventListener('input', (e) => {
+                state.teacherName = e.target.value;
+                renderAll();
+                saveToStorage();
+            });
+
+            // تفعيل/إلغاء مدير المدرسة
+            principalCheck.addEventListener('change', (e) => {
+                state.includePrincipal = e.target.checked;
+                renderAll();
+                saveToStorage();
+            });
+
+            // تعديل اسم مدير المدرسة
+            principalNameInput.addEventListener('input', (e) => {
+                state.principalName = e.target.value;
+                renderAll();
+                saveToStorage();
+            });
+// ... existing code ... -->
+        // مزامنة مدخلات النموذج مع الحالة
+        function syncInputsFromState() {
+            document.getElementById('occasionSelect').value = state.occasionIndex;
+            document.getElementById('studentNameInput').value = state.studentName;
+            document.getElementById('gradeInput').value = state.grade;
+            document.getElementById('messageInput').value = state.message;
+            document.getElementById('teacherNameInput').value = state.teacherName;
+            document.getElementById('principalCheck').checked = state.includePrincipal;
+            document.getElementById('principalNameInput').value = state.principalName;
+            applyThemeUI(state.theme);
+        }
+
+        // تحديث جميع النصوص في البطاقة المصغرة والشهادة المكبرة
+        function renderAll() {
+            const occasion = OCCASIONS_DATA[state.occasionIndex] || OCCASIONS_DATA[0];
+            const studentDisplay = (state.studentName || '').trim() || 'الطالب المتميز';
+            const gradeDisplay = (state.grade || '').trim() || 'المرحلة الدراسية';
+            const teacherDisplay = (state.teacherName || '').trim() || 'أ. معلم المادة';
+            const principalDisplay = (state.principalName || '').trim() || 'أ. خميس عبدالله الكويكبي';
+            const messageDisplay = (state.message || '').trim() || occasion.text;
+
+            // إظهار أو إخفاء حقل تعديل اسم مدير المدرسة في لوحة الإعداد
+            const principalInputWrapper = document.getElementById('principalInputWrapper');
+            if (state.includePrincipal) {
+                principalInputWrapper.classList.remove('hidden');
+            } else {
+                principalInputWrapper.classList.add('hidden');
+            }
+
+            // واجهة الظرف الخارجية والمصغرة
+            document.getElementById('envelopeFrontLabel').textContent = `إلى الطالب المتميز: ${studentDisplay}`;
+            document.getElementById('miniOccasionIcon').className = `fa-solid ${occasion.icon}`;
+            document.getElementById('miniOccasionTitle').textContent = occasion.title;
+            document.getElementById('miniStudentName').textContent = studentDisplay;
+            document.getElementById('miniStudentGrade').textContent = gradeDisplay;
+            document.getElementById('miniMessageBody').textContent = messageDisplay;
+            document.getElementById('miniTeacherName').textContent = teacherDisplay;
+            document.getElementById('miniPrincipalName').textContent = principalDisplay;
+
+            // توحيد شبكة التوقيعات في البطاقة المصغرة (يمين: الموجه، وسط: المعلم، يسار: المدير)
+            const miniGrid = document.getElementById('miniSignaturesGrid');
+            const miniPrincipal = document.getElementById('miniPrincipalBox');
+            if (state.includePrincipal) {
+                miniGrid.classList.remove('grid-cols-2');
+                miniGrid.classList.add('grid-cols-3');
+                miniPrincipal.classList.remove('hidden');
+                miniPrincipal.classList.add('flex');
+            } else {
+                miniGrid.classList.remove('grid-cols-3');
+                miniGrid.classList.add('grid-cols-2');
+                miniPrincipal.classList.add('hidden');
+                miniPrincipal.classList.remove('flex');
+            }
+
+            // واجهة الشهادة المكبرة الرسمية
+            document.getElementById('certOccasionIcon').className = `fa-solid ${occasion.icon} text-xs`;
+            document.getElementById('certOccasionTitle').textContent = occasion.title;
+            document.getElementById('certStudentName').textContent = studentDisplay;
+            document.getElementById('certStudentGrade').textContent = `الصف / المرحلة: ${gradeDisplay}`;
+            document.getElementById('certMessageBody').textContent = messageDisplay;
+            document.getElementById('certTeacherName').textContent = teacherDisplay;
+            document.getElementById('certPrincipalName').textContent = principalDisplay;
+
+            // توحيد شبكة التوقيعات في الشهادة المكبرة (يمين: الموجه، وسط: المعلم، يسار: المدير)
+            const certGrid = document.getElementById('certSignaturesGrid');
+            const certPrincipal = document.getElementById('certPrincipalBox');
+            if (state.includePrincipal) {
+                certGrid.classList.remove('grid-cols-2');
+                certGrid.classList.add('grid-cols-3');
+                certPrincipal.classList.remove('hidden');
+                certPrincipal.classList.add('flex');
+            } else {
+                certGrid.classList.remove('grid-cols-3');
+                certGrid.classList.add('grid-cols-2');
+                certPrincipal.classList.add('hidden');
+                certPrincipal.classList.remove('flex');
+            }
+        }
+
+        // الحفظ التلقائي في localStorage
+        function saveToStorage() {
+            if (state.isSharedStudentMode) return;
+            try {
+                const payload = {
+                    occasionIndex: state.occasionIndex,
+                    studentName: state.studentName,
+                    grade: state.grade,
+                    message: state.message,
+                    teacherName: state.teacherName,
+                    principalName: state.principalName,
+                    includePrincipal: state.includePrincipal,
+                    theme: state.theme
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                // تجاهل أخطاء التخزين إن وجدت
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (typeof saved.occasionIndex === 'number') state.occasionIndex = saved.occasionIndex;
+                if (saved.studentName !== undefined) state.studentName = saved.studentName;
+                if (saved.grade !== undefined) state.grade = saved.grade;
+                if (saved.message !== undefined) state.message = saved.message;
+                if (saved.teacherName !== undefined) state.teacherName = saved.teacherName;
+                if (saved.principalName !== undefined) state.principalName = saved.principalName;
+                if (typeof saved.includePrincipal === 'boolean') state.includePrincipal = saved.includePrincipal;
+                if (saved.theme) state.theme = saved.theme;
+            } catch (err) {
+                // تجاهل
+            }
+        }
+
+        // إعادة الضبط الافتراضية
+        function resetPlatform() {
+            localStorage.removeItem(STORAGE_KEY);
+            if (window.location.hash) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            state = {
+                occasionIndex: 0,
+                studentName: "محمد بن سلمان الشمري",
+                grade: "الثالث المتوسط",
+                message: OCCASIONS_DATA[0].text,
+                teacherName: "أ. معلم المادة",
+                principalName: "أ. خميس عبدالله الكويكبي",
+                includePrincipal: false,
+                theme: "theme-navy",
+                isOpen: false,
+                isSharedStudentMode: false
+            };
+            document.getElementById('studentModeBanner').classList.add('hidden');
+            toggleEnvelope(false);
+            syncInputsFromState();
+            renderAll();
+            showToast('تمت إعادة ضبط البيانات بنجاح');
+        }
+
+        // ترميز وفك ترميز Base64 يدعم UTF-8 (اللغة العربية)
+        function encodeDataUTF8(obj) {
+            const jsonStr = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binary = '';
+            bytes.forEach(b => binary += String.fromCharCode(b));
+            return btoa(binary);
+        }
+
+        function decodeDataUTF8(base64Str) {
+            const binary = atob(base64Str);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const jsonStr = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonStr);
+        }
+
+        // توليد رابط مشفّر يصل للطالب مغلقاً
+        function buildShareURL() {
+            const compact = {
+                o: state.occasionIndex,
+                s: state.studentName,
+                g: state.grade,
+                m: state.message,
+                t: state.teacherName,
+                pn: state.principalName,
+                p: state.includePrincipal ? 1 : 0,
+                c: state.theme
+            };
+            const encoded = encodeDataUTF8(compact);
+            const baseUrl = window.location.href.split('#')[0];
+            return `${baseUrl}#honor=${encodeURIComponent(encoded)}`;
+        }
+
+        // قراءة الرابط المشفر عند فتحه من قِبل الطالب
+        function loadFromURLHash() {
+            const hash = window.location.hash;
+            if (!hash || !hash.includes('honor=')) return false;
+            try {
+                const token = decodeURIComponent(hash.split('honor=')[1]);
+                const data = decodeDataUTF8(token);
+                state.occasionIndex = typeof data.o === 'number' ? data.o : 0;
+                state.studentName = data.s || '';
+                state.grade = data.g || '';
+                state.message = data.m || OCCASIONS_DATA[state.occasionIndex].text;
+                state.teacherName = data.t || 'أ. معلم المادة';
+                state.principalName = data.pn || 'أ. خميس عبدالله الكويكبي';
+                state.includePrincipal = data.p === 1;
+                state.theme = data.c || 'theme-navy';
+                state.isOpen = false; // يصل مغلقاً ليفتحه الطالب بنفسه
+                state.isSharedStudentMode = true;
+
+                document.getElementById('studentModeBanner').classList.remove('hidden');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // نسخ الرابط المشفّر (مع دعم execCommand للتوافق الكامل)
+        function copyEncryptedShareLink() {
+            const shareUrl = buildShareURL();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareUrl;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ رابط الظرف المشفّر! سيصل للطالب مغلقاً ليفتحه بنفسه.');
+            } catch (err) {
+                showToast('تعذّر نسخ الرابط تلقائياً.', true);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // الإرسال المباشر عبر واتساب
+        function shareOnWhatsApp() {
+            const shareUrl = buildShareURL();
+            const student = (state.studentName || 'الطالب المتميز').trim();
+            const occasion = (OCCASIONS_DATA[state.occasionIndex] || OCCASIONS_DATA[0]).title;
+            const text = `🎓 *مجمع عدي بن حاتم الطائي بعذفاء*\n\nتهنئة وتكريم خاص للطالب المتميز:\n*${student}*\nبمناسبة: *${occasion}*\n\nافتح ظرف التميز الخاص بك عبر الرابط التالي:\n${shareUrl}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // فتح وإغلاق نافذة الشهادة المكبرة
+        function openCertificateModal() {
+            renderAll();
+            document.getElementById('certificateModal').classList.remove('hidden');
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').classList.add('hidden');
+        }
+
+        // تصدير الشهادة كصورة PNG عالية الدقة
+        function downloadCertificatePNG() {
+            showToast('جاري تجهيز شهادة التميز بدقة عالية...');
+            renderAll();
+
+            const modal = document.getElementById('certificateModal');
+            const paper = document.getElementById('officialCertificatePaper');
+            const wasHidden = modal.classList.contains('hidden');
+
+            if (wasHidden) {
+                modal.classList.remove('hidden');
+            }
+
+            setTimeout(() => {
+                html2canvas(paper, {
+                    scale: 3,
+                    backgroundColor: '#FDFBF7',
+                    useCORS: true
+                }).then(canvas => {
+                    if (wasHidden) {
+                        modal.classList.add('hidden');
+                    }
+                    const link = document.createElement('a');
+                    const safeName = (state.studentName || 'طالب-متميز').replace(/[\/\\:*?"<>|]/g, '-');
+                    link.download = `شهادة-تميز-${safeName}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('تم حفظ الشهادة كصورة PNG بنجاح!');
+                }).catch(() => {
+                    if (wasHidden) {
+                        modal.classList.add('hidden');
+                    }
+                    showToast('حدث خطأ أثناء تصدير الصورة، حاول مرة أخرى.', true);
+                });
+            }, 150);
+        }
+
+        // الطباعة الرسمية بتنسيق A4
+        function printOfficialCertificate() {
+            renderAll();
+            const clone = document.getElementById('officialCertificatePaper').cloneNode(true);
+            clone.style.width = '100%';
+            clone.style.maxWidth = '185mm';
+            clone.style.margin = 'auto';
+
+            const printArea = document.getElementById('printOnlyArea');
+            printArea.innerHTML = '';
+            printArea.appendChild(clone);
+
+            window.print();
+        }
+
+        // عرض إشعار Toast
+        let toastTimer;
+        function showToast(msg, isError = false) {
+            const box = document.getElementById('toastBox');
+            const text = document.getElementById('toastMessage');
+            const icon = document.getElementById('toastIcon');
+
+            text.textContent = msg;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-red-400 text-lg'
+                : 'fa-solid fa-circle-check text-royal-gold text-lg';
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3600);
+        }
+    </script>
+</body>
+</html>
